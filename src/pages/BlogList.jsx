@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import SeoMeta from '../components/ui/SeoMeta'
+import BlogCover from '../components/pages/BlogCover'
 import Footer from '../components/layout/Footer'
 import { blogs } from '../data/blogs'
 
@@ -13,10 +14,10 @@ export default function BlogList() {
             <div className="wrap page-top">
                 <h1 className="display">Straight answers about websites and apps</h1>
             </div>
-            <div className="wrap posts">
+            <div className="wrap posts posts-drawn">
                 {posts.map((post) => (
                     <article key={post.id}>
-                        <img src={post.coverImage} alt="" loading="lazy" decoding="async" />
+                        <BlogCover post={post} />
                         <div>
                             <h2><Link to={`/blog/${post.slug}`}>{post.title}</Link></h2>
                             <p>{post.excerpt}</p>

@@ -1,4 +1,5 @@
 import ServiceTemplate from '../../components/ui/ServiceTemplate'
+import AppStage from '../../components/pages/AppStage'
 
 export default function AppServicePage() {
     return (
@@ -8,6 +9,16 @@ export default function AppServicePage() {
             intro="We build one app that works on both, using React Native or Flutter. You pay for one build instead of two."
             service="app-dev"
             message="Hi Kripon Digital! I want to discuss an app idea."
+            tone={['#b9e4c9', '#0c3320']}
+            tones={[['#ffe27a', '#3a2c00'], ['#1f3fd1', '#ffffff'], ['#b9e4c9', '#0c3320'], ['#d5c4ff', '#2a0f63']]}
+            stage={<AppStage />}
+            stepsTitle="From first call to the app stores"
+            steps={[
+                { name: 'Talk', text: 'You tell us about the idea and who will use it. We reply with a clear plan and a price.' },
+                { name: 'Design', text: 'You see the screens before we build them, and tell us what to change.' },
+                { name: 'Build', text: 'We build the app and test it on real phones.' },
+                { name: 'Launch', text: 'We help you publish it and stay available for changes afterwards.' },
+            ]}
             includedTitle="What you get"
             included={[
                 ['A plan first', 'We agree what the first version must do, and leave the rest for later.'],

@@ -1,6 +1,7 @@
 import { useParams, Navigate, Link } from 'react-router-dom'
 import { blogs } from '../data/blogs'
 import SeoMeta from '../components/ui/SeoMeta'
+import BlogCover from '../components/pages/BlogCover'
 import Footer from '../components/layout/Footer'
 
 const inline = (text) => text
@@ -47,11 +48,12 @@ export default function BlogPost() {
     return (
         <>
             <SeoMeta path={`/blog/${blog.slug}`} />
+            <div className="reading" aria-hidden="true" />
             <article className="wrap post">
                 <Link to="/blog" className="text-link">All posts</Link>
                 <h1>{blog.title}</h1>
                 <time dateTime={blog.date}>{new Date(blog.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</time>
-                <img src={blog.coverImage} alt="" />
+                <BlogCover key={blog.slug} post={blog} />
                 <div className="prose" dangerouslySetInnerHTML={{ __html: toHtml(blog.content) }} />
             </article>
             <Footer />

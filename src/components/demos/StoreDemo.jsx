@@ -1,3 +1,4 @@
+import print from '../../assets/work/roop-print.webp'
 import { useRef, useState } from 'react'
 
 const colours = [['Pink', '#ff5fa8'], ['Yellow', '#ffc928'], ['Green', '#14b88a'], ['Black', '#1c1a22']]
@@ -7,7 +8,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const Tee = (props) => (
     <svg viewBox="0 0 120 110" aria-hidden="true" {...props}>
         <path d="M42 6 24 13 3 38l16 17 11-9v58h60V46l11 9 16-17L96 13 78 6c-3 8-10 12-18 12S45 14 42 6Z" fill="currentColor" />
-        <path d="M60 42l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="#fff" opacity=".9" />
+        <image href={print} x="39" y="36" width="42" height="54" preserveAspectRatio="xMidYMid slice" />
     </svg>
 )
 
@@ -45,7 +46,7 @@ export default function StoreDemo() {
             </div>
             <div className="store-tee" style={{ color: colours[colour][1] }}><span ref={tee}><Tee /></span></div>
             <div className="demo-tools">
-                <p><b>Star T-shirt</b><br />₹{PRICE}</p>
+                <p><b>Printed T-shirt</b><br />₹{PRICE}</p>
                 <fieldset className="swatches">
                     <legend>Colour</legend>
                     {colours.map(([name, value], i) => <button key={name} type="button" aria-label={name} aria-pressed={i === colour} style={{ background: value }} onClick={() => setColour(i)} />)}

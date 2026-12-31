@@ -1,4 +1,5 @@
 import ServiceTemplate from '../../components/ui/ServiceTemplate'
+import WebsiteStage from '../../components/pages/WebsiteStage'
 import { featuredProjects } from '../../data/projects'
 
 export default function WebsiteServicePage() {
@@ -10,6 +11,9 @@ export default function WebsiteServicePage() {
             service="web-dev"
             message="Hi Kripon Digital! I need a website for my business."
             project={featuredProjects[0]}
+            tone={['#ffb8a3', '#47101a']}
+            tones={[['#fbf3e2', '#123c2a'], ['#1d5a40', '#fbf3e2'], ['#ebe4fa', '#2a0f63'], ['#ffe27a', '#3a2c00'], ['#ffb8a3', '#47101a']]}
+            stage={<WebsiteStage />}
             includedTitle="What you get"
             included={[
                 ['Design made for you', 'No templates. Colours, type and layout come from your business.'],

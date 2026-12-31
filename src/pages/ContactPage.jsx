@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import BriefCard from '../components/pages/BriefCard'
 import Footer from '../components/layout/Footer'
 import SeoMeta from '../components/ui/SeoMeta'
 import { trackLeadConversion } from '../lib/analytics'
@@ -10,6 +11,7 @@ function ContactPage() {
     const [status, setStatus] = useState('idle')
     const [errorMessage, setErrorMessage] = useState('')
     const [whatsAppText, setWhatsAppText] = useState('')
+    const [typed, setTyped] = useState({})
     const [searchParams] = useSearchParams()
     const [selectedService, setSelectedService] = useState(() => searchParams.get('service') || '')
 
@@ -92,7 +94,7 @@ function ContactPage() {
             })
 
             form.reset()
-            setSelectedService('')
+            setTyped({ name, message })
             setStatus('success')
         } catch (error) {
             setWhatsAppText(`Hi Kripon Digital! I'm ${name}. I need: ${serviceLabel}. ${message}`)
@@ -106,6 +108,7 @@ function ContactPage() {
     return (
         <>
             <SeoMeta path="/contact" />
+            <div className="contact-page" data-service={selectedService || undefined}>
             <div className="wrap page-top contact">
                 <div className="contact-intro">
                     <h1 className="display">Tell us what you need</h1>
@@ -115,16 +118,17 @@ function ContactPage() {
                         <a href={`tel:${PHONE}`}>{PHONE_LABEL}</a>
                         <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
                     </div>
+                    <BriefCard values={{ ...typed, service: selectedService }} sent={status === 'success'} />
                 </div>
 
                 {status === 'success' ? (
                     <div className="form-done" role="status">
                         <h2 className="heading">Message sent</h2>
                         <p className="lead">Thank you. We will reply within 24 hours.</p>
-                        <button type="button" className="button button-line" onClick={() => setStatus('idle')}>Send another message</button>
+                        <button type="button" className="button button-line" onClick={() => { setTyped({}); setSelectedService(''); setStatus('idle') }}>Send another message</button>
                     </div>
                 ) : (
-                    <form onSubmit={handleSubmit}>
+                    <form onSubmit={handleSubmit} onInput={({ target }) => ['name', 'message'].includes(target.name) && setTyped((now) => ({ ...now, [target.name]: target.value }))}>
                         <div className="field">
                             <label htmlFor="name">Your name</label>
                             <input id="name" name="name" type="text" autoComplete="name" required />
@@ -185,6 +189,7 @@ function ContactPage() {
                         <button type="submit" className="button field-wide" disabled={isSubmitting}>{isSubmitting ? 'Sending' : 'Send message'}</button>
                     </form>
                 )}
+            </div>
             </div>
             <Footer invite={false} />
         </>
