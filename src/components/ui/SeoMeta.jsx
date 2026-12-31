@@ -1,11 +1,9 @@
 import { useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { notFound, OG_IMAGE, pages, pageSchema, pageUrl } from '../../data/seo'
 
-const SITE_URL = 'https://www.kripon.in'
-const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`
+const DEFAULT_ROBOTS = 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
 
-function upsertMeta({ attr, key, content }) {
-    if (!content) return
+function upsertMeta(attr, key, content) {
     let tag = document.head.querySelector(`meta[${attr}="${key}"]`)
     if (!tag) {
         tag = document.createElement('meta')
@@ -15,8 +13,12 @@ function upsertMeta({ attr, key, content }) {
     tag.setAttribute('content', content)
 }
 
-function upsertCanonical(url) {
+function setCanonical(url) {
     let link = document.head.querySelector('link[rel="canonical"]')
+    if (!url) {
+        link?.remove()
+        return
+    }
     if (!link) {
         link = document.createElement('link')
         link.setAttribute('rel', 'canonical')
@@ -25,47 +27,42 @@ function upsertCanonical(url) {
     link.setAttribute('href', url)
 }
 
-function upsertJsonLd(id, data) {
-    if (!data) return
-    let script = document.getElementById(id)
+function setPageSchema(data) {
+    let script = document.getElementById('page-schema')
+    if (!data) {
+        script?.remove()
+        return
+    }
     if (!script) {
         script = document.createElement('script')
         script.type = 'application/ld+json'
-        script.id = id
+        script.id = 'page-schema'
         document.head.appendChild(script)
     }
     script.textContent = JSON.stringify(data)
 }
 
-function SeoMeta({ title, description, path = '', keywords, schema, robots }) {
-    const location = useLocation()
-
+// Page details come from src/data/seo.js. An unknown path is treated as "not found".
+function SeoMeta({ path }) {
     useEffect(() => {
-        const canonicalPath = path || location.pathname
-        const canonicalUrl = `${SITE_URL}${canonicalPath === '/' ? '' : canonicalPath}`
-        const fullTitle = title ? `${title} | Kripon Digital` : 'Kripon Digital | Web, App & Growth Partner in India, Nepal and Bhutan'
+        const page = pages[path] || notFound
+        const url = pages[path] ? pageUrl(path) : null
+        const image = page.image || OG_IMAGE
 
-        document.title = fullTitle
-
-        upsertMeta({ attr: 'name', key: 'description', content: description })
-        upsertMeta({ attr: 'name', key: 'keywords', content: keywords })
-        upsertMeta({ attr: 'name', key: 'robots', content: robots || 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' })
-
-        upsertMeta({ attr: 'property', key: 'og:type', content: 'website' })
-        upsertMeta({ attr: 'property', key: 'og:site_name', content: 'Kripon Digital' })
-        upsertMeta({ attr: 'property', key: 'og:title', content: fullTitle })
-        upsertMeta({ attr: 'property', key: 'og:description', content: description })
-        upsertMeta({ attr: 'property', key: 'og:url', content: canonicalUrl })
-        upsertMeta({ attr: 'property', key: 'og:image', content: DEFAULT_OG_IMAGE })
-
-        upsertMeta({ attr: 'name', key: 'twitter:card', content: 'summary_large_image' })
-        upsertMeta({ attr: 'name', key: 'twitter:title', content: fullTitle })
-        upsertMeta({ attr: 'name', key: 'twitter:description', content: description })
-        upsertMeta({ attr: 'name', key: 'twitter:image', content: DEFAULT_OG_IMAGE })
-
-        upsertCanonical(canonicalUrl)
-        upsertJsonLd('page-schema', schema)
-    }, [title, description, path, keywords, schema, robots, location.pathname])
+        document.title = page.title
+        upsertMeta('name', 'description', page.description)
+        upsertMeta('name', 'robots', page.robots || DEFAULT_ROBOTS)
+        upsertMeta('property', 'og:type', page.blog ? 'article' : 'website')
+        upsertMeta('property', 'og:title', page.title)
+        upsertMeta('property', 'og:description', page.description)
+        if (url) upsertMeta('property', 'og:url', url)
+        upsertMeta('property', 'og:image', image)
+        upsertMeta('name', 'twitter:title', page.title)
+        upsertMeta('name', 'twitter:description', page.description)
+        upsertMeta('name', 'twitter:image', image)
+        setCanonical(url)
+        setPageSchema(pageSchema(path))
+    }, [path])
 
     return null
 }

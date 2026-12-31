@@ -115,14 +115,15 @@ function TiltProjectCard({ project, index }) {
     )
 }
 
-export default function ProjectsList() {
+export default function ProjectsList({ heading = 'h2' }) {
+    const Heading = heading
     return (
         <>
             <StackingCards
                 items={projects}
                 headerContent={
                     <div className="px-4 text-center md:text-left">
-                        <h2 className='text-white text-4xl sm:text-5xl lg:text-7xl font-bold mb-4 lg:mb-6'>Featured Project</h2>
+                        <Heading className='text-white text-4xl sm:text-5xl lg:text-7xl font-bold mb-4 lg:mb-6'>Featured Project</Heading>
                         <p className='text-gray-400 text-lg lg:text-xl max-w-2xl mx-auto md:mx-0'>
                             We help bring ideas to create digital experience that work.
                         </p>

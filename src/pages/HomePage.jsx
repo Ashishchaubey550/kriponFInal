@@ -56,54 +56,7 @@ function HomePage() {
 
     return (
         <div ref={container}>
-            <SeoMeta
-                title="Digital Agency for India, Nepal and Bhutan"
-                description="Kripon Digital builds high-performance websites, apps, UI/UX and growth-focused digital experiences for brands in India, Nepal and Bhutan."
-                path="/"
-                keywords="digital agency India, web development India, app development Nepal, UI UX Bhutan, SEO and design agency South Asia"
-                schema={{
-                    '@context': 'https://schema.org',
-                    '@graph': [
-                        {
-                            '@type': 'LocalBusiness',
-                            '@id': 'https://www.kripon.in/#organization',
-                            'name': 'Kripon Digital',
-                            'url': 'https://www.kripon.in/',
-                            'logo': 'https://www.kripon.in/favicon.ico',
-                            'telephone': '+917024306915',
-                            'priceRange': '$$',
-                            'address': {
-                                '@type': 'PostalAddress',
-                                'addressCountry': 'IN'
-                            },
-                            'sameAs': [
-                                'https://www.instagram.com/startups_media'
-                            ]
-                        },
-                        {
-                            '@type': 'FAQPage',
-                            'mainEntity': [
-                                {
-                                    '@type': 'Question',
-                                    'name': 'What services does Kripon Digital offer?',
-                                    'acceptedAnswer': {
-                                        '@type': 'Answer',
-                                        'text': 'We specialize in Custom Website Development, Mobile App Development (iOS & Android), UI/UX Design, and Digital Growth Strategy.'
-                                    }
-                                },
-                                {
-                                    '@type': 'Question',
-                                    'name': 'Do you work with clients outside India?',
-                                    'acceptedAnswer': {
-                                        '@type': 'Answer',
-                                        'text': 'Yes, while we are based in India, we actively serve clients globally including Nepal, Bhutan, and the US.'
-                                    }
-                                }
-                            ]
-                        }
-                    ]
-                }}
-            />
+            <SeoMeta path="/" />
             <CustomCursor />
             <div className='relative mx-auto w-full min-h-screen'>
 

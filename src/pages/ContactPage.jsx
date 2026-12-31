@@ -110,12 +110,7 @@ function ContactPage() {
 
     return (
         <div className="w-full bg-black min-h-screen text-white flex flex-col">
-            <SeoMeta
-                title="Contact"
-                description="Contact Kripon Digital to discuss your website, app, or growth project. We work with clients across India, Nepal and Bhutan."
-                path="/contact"
-                keywords="contact digital agency India, web development quote Nepal, UI UX consultation Bhutan"
-            />
+            <SeoMeta path="/contact" />
             <CustomCursor />
 
 

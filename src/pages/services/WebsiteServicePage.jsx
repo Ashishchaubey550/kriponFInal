@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import Header from '../../components/layout/Header'
 import Footer from '../../components/layout/Footer'
 import SeoMeta from '../../components/ui/SeoMeta'
 
@@ -14,13 +13,7 @@ export default function WebsiteServicePage() {
 
     return (
         <div className="min-h-screen bg-black text-white selection:bg-[#8A38F5]/30">
-            <SeoMeta
-                title="Custom Website Development Agency in India | Kripon Digital"
-                description="We build blazing-fast, high-converting websites and web applications for businesses in India, Nepal, and Bhutan. Get a free website architecture consultation today."
-                path="/services/website-development"
-                keywords="website development agency india, custom web design, react developers india, high converting websites"
-            />
-            <Header />
+            <SeoMeta path="/services/website-development" />
 
             <main className="pt-32 pb-20">
                 {/* Hero Section */}

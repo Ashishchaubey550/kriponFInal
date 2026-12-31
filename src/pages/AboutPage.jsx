@@ -52,12 +52,7 @@ function AboutPage() {
 
     return (
         <div ref={container} className="bg-black min-h-screen text-white">
-            <SeoMeta
-                title="About Kripon Digital"
-                description="Learn about Kripon Digital, our design-first process, and how we help brands across India, Nepal and Bhutan grow online."
-                path="/about"
-                keywords="about digital agency India, Kripon Digital team, Nepal Bhutan website partner"
-            />
+            <SeoMeta path="/about" />
             <CustomCursor />
 
             <div className="relative mx-auto w-full max-w-screen-xl lg:max-w-[1440px] px-4 md:px-8 lg:px-[64px] pt-[100px] lg:pt-[150px]">
@@ -84,7 +79,7 @@ function AboutPage() {
 
                     <div className="w-full aspect-video lg:w-[500px] lg:h-[300px] lg:aspect-auto rounded-[24px] bg-gradient-to-br from-[#1a0b2e] to-black border border-white/10 flex items-center justify-center relative overflow-hidden group">
                         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_#8A38F533_0%,_transparent_70%)] opacity-50"></div>
-                        <h1 className="text-8xl lg:text-[150px] font-bold tracking-tighter leading-none bg-clip-text text-transparent bg-gradient-to-br from-white to-gray-500 select-none">KD</h1>
+                        <div aria-hidden="true" className="text-8xl lg:text-[150px] font-bold tracking-tighter leading-none bg-clip-text text-transparent bg-gradient-to-br from-white to-gray-500 select-none">KD</div>
                     </div>
                 </div>
 

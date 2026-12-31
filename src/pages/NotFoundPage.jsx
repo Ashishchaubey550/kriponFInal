@@ -6,13 +6,7 @@ import SeoMeta from '../components/ui/SeoMeta'
 function NotFoundPage() {
     return (
         <div className="w-full min-h-screen bg-black text-white flex flex-col">
-            <SeoMeta
-                title="Page Not Found"
-                description="The page you are looking for does not exist or may have moved."
-                path="/404"
-                keywords="404 Kripon Digital"
-                robots="noindex, nofollow"
-            />
+            <SeoMeta path="/404" />
             <CustomCursor />
 
             <main className="grow flex items-center justify-center px-4 pt-32.5 lg:pt-37.5 pb-20">

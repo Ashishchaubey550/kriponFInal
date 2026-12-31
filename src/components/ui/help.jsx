@@ -67,7 +67,7 @@ function Help({ image, title, description, serviceKey, className, imageHeight })
             {/* Text section */}
             <div className="flex flex-col gap-2 px-2">
                 <div className="flex items-center gap-2">
-                    <h1 className="text-[#FFFFFF] font-medium text-[36px] leading-[41px] group-hover:text-[#C084FC] transition-colors duration-300">{title}</h1>
+                    <h2 className="text-[#FFFFFF] font-medium text-[36px] leading-[41px] group-hover:text-[#C084FC] transition-colors duration-300">{title}</h2>
                     {/* Arrow that slides in on hover */}
                     {serviceKey && <span
                         style={{ transition: 'opacity 0.3s ease, transform 0.35s cubic-bezier(0.23,1,0.32,1)' }}

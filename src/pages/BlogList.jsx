@@ -7,12 +7,7 @@ import CustomCursor from '../components/ui/CustomCursor'
 function BlogList() {
     return (
         <div className="w-full bg-black min-h-screen text-white flex flex-col">
-            <SeoMeta
-                title="Blog & Insights"
-                description="Expert insights on web development, mobile apps, UI/UX design, and business growth from Kripon Digital."
-                path="/blog"
-                keywords="kripon digital blog, web development cost india, business mobile app benefits, ui ux insights"
-            />
+            <SeoMeta path="/blog" />
             <CustomCursor />
 
             <div className="grow w-full max-w-5xl mx-auto px-6 pt-32 lg:pt-40 pb-20">

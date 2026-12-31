@@ -3,6 +3,7 @@ export const blogs = [
         id: 'website-cost-india-2026',
         slug: 'website-cost-india-2026',
         title: 'How Much Does a Website Cost in India in 2026? A Complete Guide',
+        seoTitle: 'Website Cost in India 2026: Complete Price Guide',
         excerpt: 'Thinking of building a website but not sure about the costs? Here is a transparent breakdown of web development costs in India, Nepal, and Bhutan.',
         content: `
 ## The True Cost of Building a Website Today
@@ -93,6 +94,7 @@ Building an app used to take millions of rupees. Today, with cross-platform tech
         id: 'mastering-seo-keywords-blog-writing',
         slug: 'mastering-seo-keywords-blog-writing',
         title: 'Mastering SEO: How to Write Blog Posts with the Best Keywords in 2026',
+        seoTitle: 'How to Write SEO Blog Posts with the Best Keywords',
         excerpt: 'Struggling to get traffic to your website? Learn how to identify and use the best SEO keywords in your blog posts to rank higher on Google and drive organic growth.',
         content: `
 ## The Power of Strategic Keyword Research

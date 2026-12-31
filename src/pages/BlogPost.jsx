@@ -29,12 +29,7 @@ function BlogPost() {
 
     return (
         <div className="w-full bg-black min-h-screen text-white flex flex-col">
-            <SeoMeta
-                title={blog.title}
-                description={blog.excerpt}
-                path={`/blog/${blog.slug}`}
-                keywords={blog.tags.join(', ')}
-            />
+            <SeoMeta path={`/blog/${blog.slug}`} />
             <CustomCursor />
 
             <article className="grow w-full max-w-3xl mx-auto px-6 pt-32 lg:pt-40 pb-20">

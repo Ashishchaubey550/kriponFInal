@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import seoPages from './scripts/seo-pages.js'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), seoPages()],
   build: {
     target: 'es2020',
     minify: 'terser',

@@ -31,6 +31,9 @@ function Footer() {
                         <div className="flex flex-col gap-2.5 text-white/90">
                             <Link to="/" className="transition-colors hover:text-[#B985FF]">Home</Link>
                             <Link to="/services" className="transition-colors hover:text-[#B985FF]">Services</Link>
+                            <Link to="/services/website-development" className="transition-colors hover:text-[#B985FF]">Website Development</Link>
+                            <Link to="/services/app-development" className="transition-colors hover:text-[#B985FF]">App Development</Link>
+                            <Link to="/for-startups" className="transition-colors hover:text-[#B985FF]">For Startups</Link>
                             <Link to="/projects" className="transition-colors hover:text-[#B985FF]">Work</Link>
                             <Link to="/about" className="transition-colors hover:text-[#B985FF]">About</Link>
                             <Link to="/blog" className="transition-colors hover:text-[#B985FF]">Blog</Link>

@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import Header from '../../components/layout/Header'
 import Footer from '../../components/layout/Footer'
 import SeoMeta from '../../components/ui/SeoMeta'
 
@@ -14,13 +13,7 @@ export default function AppServicePage() {
 
     return (
         <div className="min-h-screen bg-black text-white selection:bg-[#B985FF]/30">
-            <SeoMeta
-                title="Mobile App Development Company in India | iOS & Android | Kripon"
-                description="Kripon Digital develops premium, scalable iOS and Android applications. From MVP to enterprise scale, we build apps that dominate the App Store."
-                path="/services/app-development"
-                keywords="mobile app development india, ios app developers, android app development agency, react native developers"
-            />
-            <Header />
+            <SeoMeta path="/services/app-development" />
 
             <main className="pt-32 pb-20">
                 {/* Hero Section */}

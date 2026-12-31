@@ -19,8 +19,8 @@ const Header = () => {
         <div className="mx-auto mt-2.5 w-full max-w-[1540px] px-4 md:px-8 lg:px-12 z-50 flex items-center justify-center relative">
             <header className="h-[67px] w-[93%] lg:w-[88%] max-w-[1160px] justify-between absolute left-1/2 top-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-black/55 py-3 px-5 lg:px-7 backdrop-blur-md z-50 shadow-[0_8px_30px_-20px_rgba(255,255,255,0.25)]">
                 <div className="text-xl font-bold flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')} >
-                    <img src={logo} alt="logo" className="h-[30px] w-[34px] md:h-[41.29px] md:w-[46px]" />
-                    <h1><span className="text-[#FFFFFF]">Kripon</span><span className="text-[#848483]">Digital</span></h1>
+                    <img src={logo} alt="Kripon Digital logo" className="h-[30px] w-[34px] md:h-[41.29px] md:w-[46px]" />
+                    <p><span className="text-[#FFFFFF]">Kripon</span><span className="text-[#848483]">Digital</span></p>
                 </div>
 
 

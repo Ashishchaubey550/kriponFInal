@@ -92,12 +92,7 @@ function ServicePage() {
 
     return (
         <div ref={container} className="bg-black min-h-screen text-white">
-            <SeoMeta
-                title="Services"
-                description="Explore Kripon Digital services: web development, app development, UI/UX, dashboards, forex systems, and video editing for India, Nepal and Bhutan."
-                path="/services"
-                keywords="web development services India, app development Nepal, UI UX services Bhutan, digital product studio South Asia"
-            />
+            <SeoMeta path="/services" />
             <CustomCursor />
 
             <div className="relative mx-auto w-full max-w-screen-xl lg:max-w-[1440px] px-4 md:px-8 lg:px-[64px] pt-[100px] lg:pt-[150px]">

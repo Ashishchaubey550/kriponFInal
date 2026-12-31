@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import Header from '../../components/layout/Header'
 import Footer from '../../components/layout/Footer'
 import SeoMeta from '../../components/ui/SeoMeta'
 
@@ -14,13 +13,7 @@ export default function StartupLandingPage() {
 
     return (
         <div className="min-h-screen bg-black text-white selection:bg-[#25D366]/30">
-            <SeoMeta
-                title="Tech Partner & MVP Development Agency for Startups | Kripon"
-                description="We help ambitious startups build robust MVPs, scale digital products, and acquire users. Fixed pricing, fast delivery, scalable codebases."
-                path="/for-startups"
-                keywords="startup mvp development, tech partner for startups, app development for startups india"
-            />
-            <Header />
+            <SeoMeta path="/for-startups" />
 
             <main className="pt-32 pb-20">
                 <section className="container mx-auto px-4 lg:px-8 max-w-7xl relative overflow-hidden">
