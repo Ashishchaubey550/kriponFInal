@@ -19,6 +19,7 @@ function saved() {
 
 export default function Chat() {
     const [open, setOpen] = useState(false)
+    const [small, setSmall] = useState(false)
     const [{ lang, steps }, setTalk] = useState(saved)
     const launcher = useRef(null)
     const wasOpen = useRef(false)
@@ -44,6 +45,14 @@ export default function Chat() {
         wasOpen.current = open
     }, [open])
 
+    // The label steps aside once people start reading the page.
+    useEffect(() => {
+        const update = () => setSmall(scrollY > 200)
+        update()
+        addEventListener('scroll', update, { passive: true })
+        return () => removeEventListener('scroll', update)
+    }, [])
+
     const close = () => setOpen(false)
     const add = (step) => {
         setTalk({ lang, steps: [...steps, step] })
@@ -53,7 +62,7 @@ export default function Chat() {
 
     if (!open) {
         return (
-            <button ref={launcher} type="button" className="chat-launcher" aria-label="Quick answers" onClick={() => setOpen(true)}>
+            <button ref={launcher} type="button" className="chat-launcher" data-small={small} aria-label="Quick answers" onClick={() => setOpen(true)}>
                 <Buddy /><span>Quick answers</span>
             </button>
         )

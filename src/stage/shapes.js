@@ -1,9 +1,9 @@
 // Every shape is a list of blocks: position, size, colour, glow and forward tilt.
 // The same blocks are reused for each shape, so one can turn into the next.
-const block = (x, y, z, size, color, glow = 0, tilt = 0) => ({ p: [x, y, z], s: Array.isArray(size) ? size : [size, size, size], c: color, e: glow, r: tilt })
+export const block = (x, y, z, size, color, glow = 0, tilt = 0) => ({ p: [x, y, z], s: Array.isArray(size) ? size : [size, size, size], c: color, e: glow, r: tilt })
 
 // Repeatable random numbers, so the shapes look the same on every visit.
-function random(seed) {
+export function random(seed) {
     let n = seed
     return () => {
         n = (n * 16807) % 2147483647
@@ -11,7 +11,7 @@ function random(seed) {
     }
 }
 
-function sphere(list, cx, cy, cz, radius, unit, color, glow = 0) {
+export function sphere(list, cx, cy, cz, radius, unit, color, glow = 0) {
     const n = Math.ceil(radius / unit)
     for (let x = -n; x <= n; x++) for (let y = -n; y <= n; y++) for (let z = -n; z <= n; z++) {
         const d = Math.hypot(x, y, z) * unit

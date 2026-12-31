@@ -1,43 +1,38 @@
+import { useState } from 'react'
 import SeoMeta from '../components/ui/SeoMeta'
 import Hero from '../components/ui/Hero'
-import ServicePanels from '../components/ui/ServicePanels'
-import Process from '../components/ui/Process'
+import ServiceStory from '../components/ui/ServiceStory'
+import LaunchCalendar from '../components/ui/LaunchCalendar'
+import ProcessStory from '../components/ui/ProcessStory'
+import NameBuilder from '../components/ui/NameBuilder'
 import Questions from '../components/ui/Questions'
 import Footer from '../components/layout/Footer'
+import { canAnimate } from '../components/ui/canAnimate'
 import { homeFaqs } from '../data/site'
 
 export default function HomePage() {
+    const [animated, setAnimated] = useState(canAnimate)
     return (
         <>
             <SeoMeta path="/" />
             <Hero />
+            <ServiceStory />
+            <LaunchCalendar />
+            <ProcessStory />
 
-            <section aria-labelledby="services-title">
-                <div className="wrap services-title">
-                    <h2 id="services-title" className="display">What we make. Try it.</h2>
-                </div>
-                <ServicePanels />
-            </section>
-
-            <section className="price">
+            <section className="founder-band">
                 <div className="wrap section">
-                    <p className="display">Websites start at ₹40,000. Most are live in 2&nbsp;to&nbsp;4&nbsp;weeks.</p>
-                    <p className="lead">You get the price before we start. Online stores and apps cost more and take longer, and we will tell you how much on the first call.</p>
-                </div>
-            </section>
-
-            <Process />
-
-            <section className="wrap section split">
-                <h2 className="heading">You work with Ashish</h2>
-                <div className="founder">
-                    <p className="lead">Ashish Chaubey founded Kripon Digital in 2024 and leads every project, from the first call to launch. You always know who to call.</p>
-                    <a className="text-link" href="https://portfolio-final-amber.vercel.app/" target="_blank" rel="noopener noreferrer">See Ashish’s portfolio</a>
+                    <h2 className="display">You work with Ashish, from the first call to launch.</h2>
+                    <div>
+                        <p className="lead">Ashish Chaubey founded Kripon Digital in 2024 and leads every project. You always know who to call.</p>
+                        <a className="text-link" href="https://portfolio-final-amber.vercel.app/" target="_blank" rel="noopener noreferrer">See Ashish’s portfolio</a>
+                    </div>
                 </div>
             </section>
 
             <Questions items={homeFaqs} />
-            <Footer />
+            {animated && <NameBuilder onFail={() => setAnimated(false)} />}
+            <Footer invite={!animated} />
         </>
     )
 }

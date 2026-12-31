@@ -3,19 +3,11 @@ import { Link } from 'react-router-dom'
 import logoSrc from '../../assets/logo.webp'
 import { featuredProjects } from '../../data/projects'
 import { whatsApp } from '../../data/site'
+import { canAnimate } from './canAnimate'
 import Showcase from './Showcase'
 
 const STAGES = featuredProjects.length * 2 // one shape and one website for each client
 const violet = { bg: '#5a22c0', ink: '#ffffff' }
-
-function canAnimate() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-    try {
-        return Boolean(document.createElement('canvas').getContext('webgl2'))
-    } catch {
-        return false
-    }
-}
 
 export default function Hero() {
     const [animated, setAnimated] = useState(canAnimate)
@@ -46,7 +38,7 @@ function Stage({ onFail }) {
             root.dataset.hero = value < 1 ? 'pinned' : 'done'
             root.style.setProperty('--hero-end', `${section.current.offsetHeight - innerHeight}px`)
         }
-        const visible = new IntersectionObserver(([entry]) => scene?.setRunning(entry.isIntersecting))
+        const visible = new IntersectionObserver(([entry]) => scene?.setRunning(entry.isIntersecting), { rootMargin: '5%' })
         onScroll()
         addEventListener('scroll', onScroll, { passive: true })
         addEventListener('resize', onScroll)

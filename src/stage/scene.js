@@ -5,6 +5,7 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { arch, house, logo, shirt, solar } from './shapes'
+import { sets, word } from './more-shapes'
 
 const COUNT = 2304 // 64 x 36 on a wide screen, 36 x 64 on a phone
 const VIEW = 10 // height of the visible world
@@ -16,7 +17,7 @@ const vertexHead = /* glsl */ `
 attribute vec3 aPos; attribute vec4 aSize; attribute vec4 aColor;
 attribute vec3 bPos; attribute vec4 bSize; attribute vec4 bColor;
 attribute vec4 aRandom; attribute vec2 aCell;
-uniform float uT, uTime, uPush; uniform vec2 uWall, uWave, uCell; uniform vec3 uPointer;
+uniform float uT, uTime, uPush, uBurst; uniform vec2 uWall, uWave, uBob, uCell; uniform vec3 uPointer;
 varying vec4 vBlock; varying vec3 vScreen;
 mat3 spin(vec3 a, float r) {
     float s = sin(r), c = cos(r), o = 1. - c;
@@ -34,13 +35,19 @@ void placeBlock() {
     float wall = mix(uWall.x, uWall.y, t);
     float wave = mix(uWave.x, uWave.y, t);
     kPos.z += sin(kPos.x * 1.5 + uTime * 1.7) * .13 * wave + sin(kPos.y * 1.9 - uTime * 1.2) * .07 * wave;
+    // Live prices: each column moves up and down on its own.
+    float column = floor(kPos.x / .62 + .5);
+    kPos.y += sin(uTime * 1.1 + column * 2.3) * .22 * mix(uBob.x, uBob.y, t) * step(-2.6, kPos.y) * step(-.4, kPos.z) * step(kPos.z, .4);
     vec3 dir = normalize(aRandom.xyz - .5);
     kPos += fly * (dir * vec3(1.1, 1.3, 1.6) + vec3(0., .35, 1.5));
     vec2 away = kPos.xy - uPointer.xy;
     float push = exp(-dot(away, away) * 1.7) * uPush * (1. - wall);
     kPos.xy += normalize(away + .001) * push * .55;
     kPos.z += push * (.5 + aRandom.x * 1.1);
-    kTurn = spin(dir, t * 6.28318 + push * (1. + aRandom.y * 1.6)) * spin(vec3(1., 0., 0.), mix(aSize.w, bSize.w, t));
+    // A click or tap knocks the blocks apart. They fly back on their own.
+    float burst = exp(-dot(away, away) * .22) * uBurst * (1. - wall);
+    kPos += (dir * 1.7 + vec3(normalize(away + .001) * 1.1, 1.6 * aRandom.x)) * burst;
+    kTurn = spin(dir, t * 6.28318 + push * (1. + aRandom.y * 1.6) + burst * 5.) * spin(vec3(1., 0., 0.), mix(aSize.w, bSize.w, t));
     kSize *= 1. - fly * .22;
     vBlock = mix(aColor, bColor, t);
     vScreen = vec3((aCell + (position.xy + .5) * uCell), wall);
@@ -76,7 +83,8 @@ function loadImage(src) {
     })
 }
 
-export async function createStage(canvas, { logoSrc, screens, onReady }) {
+// set: which group of shapes to show. The hero uses the clients' work; other sections name one from more-shapes.js.
+export async function createStage(canvas, { set, center = false, logoSrc, screens = [], onReady }) {
     const small = matchMedia('(max-width: 899px)').matches
     const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
     renderer.outputColorSpace = SRGBColorSpace
@@ -116,7 +124,7 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
     for (let i = 0; i < randoms.array.length; i++) randoms.array[i] = Math.random()
 
     const uniforms = {
-        uT: { value: 0 }, uTime: { value: 0 }, uPush: { value: 0 }, uWall: { value: new Vector2() }, uWave: { value: new Vector2() },
+        uT: { value: 0 }, uTime: { value: 0 }, uPush: { value: 0 }, uBurst: { value: 0 }, uBob: { value: new Vector2() }, uWall: { value: new Vector2() }, uWave: { value: new Vector2() },
         uCell: { value: new Vector2() }, uPointer: { value: new Vector3() }, uMap: { value: null }, uCrop: { value: new Vector4(0, 0, 1, 1) },
     }
     const blocks = new Mesh(geometry, patch(new MeshStandardMaterial({ roughness: 0.62, metalness: 0.02 }), uniforms))
@@ -144,7 +152,7 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
     const portrait = () => canvas.clientWidth < 700
     const builtPortrait = portrait()
     const textures = []
-    const [mark] = await Promise.all([
+    const [mark] = set ? [await document.fonts.ready] : await Promise.all([
         loadImage(logoSrc),
         load(builtPortrait ? screens[0].phone : screens[0].desktop).then((texture) => { textures[0] = texture }),
     ])
@@ -187,12 +195,15 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
         return data
     }
 
-    const models = [logo(mark), house(), arch(), shirt(), solar()]
-    if (import.meta.env.DEV) models.forEach((list, i) => list.length > COUNT && console.warn('Shape has too many blocks', i, list.length))
-    const [logoData, ...shapes] = models.map(pack)
+    const check = (list) => {
+        if (import.meta.env.DEV && list.length > COUNT) console.warn('Shape has too many blocks', set, list.length)
+        return pack(list)
+    }
     let wallData
-    const frames = [{ data: logoData, yaw: -0.42, pitch: 0.12 }]
-    shapes.forEach((data, i) => frames.push(
+    const frames = set
+        ? sets[set]().map(({ list, ...view }) => ({ data: check(list), ...view }))
+        : [{ data: check(logo(mark)), yaw: -0.42, pitch: 0.12 }]
+    if (!set) [house(), arch(), shirt(), solar()].map(check).forEach((data, i) => frames.push(
         { data, yaw: [-0.55, -0.42, -0.38, -0.42][i], pitch: [0.3, 0.17, 0.05, 0.3][i], wave: i === 2 ? 1 : 0, ground: i === 2 ? 0 : 1 },
         { wall: true, project: i, yaw: 0, pitch: 0 },
     ))
@@ -207,10 +218,11 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
         }))
         uniforms.uWall.value.set(a.wall ? 1 : 0, b.wall ? 1 : 0)
         uniforms.uWave.value.set(a.wave || 0, b.wave || 0)
+        uniforms.uBob.value.set(a.bob || 0, b.bob || 0)
     }
     function setScreen(project) {
         const texture = textures[project] || textures[0]
-        if (uniforms.uMap.value === texture) return
+        if (!texture || uniforms.uMap.value === texture) return
         const shape = size.wall[0] / size.wall[1]
         const picture = texture.image.width / texture.image.height
         const crop = picture < shape ? [0, 1 - picture / shape, 1, picture / shape] : [(1 - shape / picture) / 2, 0, shape / picture, 1]
@@ -222,6 +234,18 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
         screen.geometry.setAttribute('uv', new BufferAttribute(uv, 2))
     }
 
+    let next = null
+    let written = ''
+    let writtenFor = 0
+    // Returns false when the text has nothing to draw.
+    function build(text) {
+        const list = word(text, COUNT - 40, [size.w * (builtPortrait ? 0.86 : 0.74), builtPortrait ? 3.3 : 4.4])
+        if (!list) return false
+        next = list
+        written = text
+        writtenFor = size.w
+        return true
+    }
     function resize() {
         const { clientWidth: w, clientHeight: h } = canvas
         if (!w || !h) return
@@ -230,7 +254,13 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
         camera.aspect = w / h
         camera.updateProjectionMatrix()
         size.w = VIEW * camera.aspect
-        if (builtPortrait) {
+        if (center) {
+            size.wall = [1, 1]
+            size.scale = 1
+            size.x = 0
+            size.y = builtPortrait ? 0.8 : 0.35
+            if (written && size.w !== writtenFor) build(written)
+        } else if (builtPortrait) {
             const height = Math.min(4.7, (size.w * 0.8 * 16) / 9)
             size.wall = [(height * 9) / 16, height]
             size.scale = Math.min(0.66, size.w / 8)
@@ -256,12 +286,14 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
         show(Math.max(0, segment))
     }
     resize()
-    const observer = new ResizeObserver(resize)
+    renderer.setSize(1, 1, false) // full size only once it is on screen
+    const observer = new ResizeObserver(() => running && resize())
     observer.observe(canvas)
 
     const pointer = new Vector2(0, 0)
     const look = new Vector2(0, 0)
     let near = 0
+    let burst = 0
     const ray = new Raycaster()
     const plane = new Plane(new Vector3(0, 0, 1), 0)
     const hit = new Vector3()
@@ -273,7 +305,11 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
     const onLeave = () => { near = 0 }
     const area = canvas.parentElement
     area.addEventListener('pointermove', onMove)
-    area.addEventListener('pointerdown', onMove)
+    const onPress = (event) => {
+        onMove(event)
+        if (!event.target.closest('a, button, input, label')) burst = 1
+    }
+    area.addEventListener('pointerdown', onPress)
     area.addEventListener('pointerleave', onLeave)
     area.addEventListener('pointercancel', onLeave)
 
@@ -284,6 +320,8 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
     let slow = 0
     let frame = 0
     let running = false
+    // Only for scenes that build something new on request, such as a typed name.
+    let building = 1
     function render(now) {
         if (!running) return
         frame = requestAnimationFrame(render)
@@ -299,8 +337,18 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
         const follow = 1 - Math.exp(-delta * 7)
         position = Math.abs(target - position) > 1.6 ? target - Math.sign(target - position) * 1.6 : position + (target - position) * follow
         opening = Math.min(1, opening + delta / 1.6)
-        const index = Math.min(frames.length - 2, Math.floor(position))
-        const t = clamp((position - index - 0.2) / 0.66)
+        if (set === 'name') {
+            building = Math.min(1, building + delta / 1.15)
+            if (building === 1 && next) {
+                frames[0] = frames[1]
+                frames[1] = { data: pack(next), yaw: -0.2, pitch: 0.06 }
+                next = null
+                building = 0
+                show(0)
+            }
+        }
+        const index = set === 'name' ? 0 : Math.min(frames.length - 2, Math.floor(position))
+        const t = set === 'name' ? building : clamp((position - index - 0.2) / 0.66)
         if (index !== segment) show(index)
         const [a, b] = [frames[index], frames[index + 1]]
         const project = b.wall ? b.project : a.wall ? a.project : 0
@@ -310,6 +358,8 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
         uniforms.uT.value = t
         uniforms.uTime.value += delta
         uniforms.uPush.value = mix(uniforms.uPush.value, near, follow)
+        burst *= Math.exp(-delta * 2.6)
+        uniforms.uBurst.value = mix(uniforms.uBurst.value, burst, 1 - Math.exp(-delta * 16))
         const turn = ease(t)
         const wall = mix(a.wall ? 1 : 0, b.wall ? 1 : 0, turn)
         const intro = 1 - (1 - opening) ** 4
@@ -335,8 +385,13 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
         if (value === running) return
         running = value
         last = performance.now()
-        if (value) frame = requestAnimationFrame(render)
-        else cancelAnimationFrame(frame)
+        if (value) {
+            resize()
+            frame = requestAnimationFrame(render)
+        } else {
+            cancelAnimationFrame(frame)
+            renderer.setSize(1, 1, false) // give the memory back while off screen
+        }
     }
     const lost = (event) => {
         event.preventDefault()
@@ -349,11 +404,12 @@ export async function createStage(canvas, { logoSrc, screens, onReady }) {
     return {
         setProgress(value) { target = clamp(value) * (frames.length - 1.001) },
         setRunning,
+        build,
         destroy() {
             setRunning(false)
             observer.disconnect()
             area.removeEventListener('pointermove', onMove)
-            area.removeEventListener('pointerdown', onMove)
+            area.removeEventListener('pointerdown', onPress)
             area.removeEventListener('pointerleave', onLeave)
             area.removeEventListener('pointercancel', onLeave)
             canvas.removeEventListener('webglcontextlost', lost)
