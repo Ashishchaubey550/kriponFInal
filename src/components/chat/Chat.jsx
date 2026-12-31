@@ -1,199 +1,162 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { trackLeadConversion } from '../../lib/analytics'
 import { whatsApp } from '../../data/site'
+import { chat, needs } from './answers'
 import Buddy from './Buddy'
 
-const HELLO = 'Hi! I’m the AI assistant at Kripon Digital. Ask me about websites, prices or our work, in English or Hindi.'
-const STARTERS = ['How much does a website cost?', 'I need an online store', 'मुझे वेबसाइट चाहिए']
-const PROBLEMS = {
-    busy: 'That was a lot of messages. Wait a few minutes, or write to us on WhatsApp.',
-    refused: 'I can’t help with that one. For anything about your project, write to us on WhatsApp.',
-    failed: 'I can’t answer right now. Write to us on WhatsApp and Ashish will reply.',
-}
-const SERVICES = { 'web-dev': 'Web Development', 'app-dev': 'App Development', design: 'UI/UX Design', marketing: 'Marketing', other: 'Other' }
 const STORE = 'kripon-chat'
 
+// The conversation is a list of steps: a topic id, 'start', or { need, sent }.
 function saved() {
     try {
-        return JSON.parse(sessionStorage.getItem(STORE)) || []
+        const { lang, steps } = JSON.parse(sessionStorage.getItem(STORE))
+        return { lang: chat[lang] ? lang : 'en', steps: Array.isArray(steps) ? steps : [] }
     } catch {
-        return []
+        return { lang: 'en', steps: [] }
     }
 }
-
-// What the assistant sees of the conversation: words only.
-const history = (items) => items.filter((item) => !item.problem).map((item) => ({
-    role: item.from === 'visitor' ? 'user' : 'assistant',
-    content: [item.text, item.form && (item.form.sent ? '[The visitor sent the contact form.]' : '[Contact form shown.]')].filter(Boolean).join('\n') || '...',
-}))
-
-const withLinks = (text) => text.split(/(https?:\/\/[^\s)]+[^\s).,!?।])/).map((part, i) => (i % 2 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part.replace(/^https?:\/\/(www\.)?/, '')}</a> : part))
 
 export default function Chat() {
     const [open, setOpen] = useState(false)
-    const [items, setItems] = useState(saved)
-    const [busy, setBusy] = useState(false)
-    const [draft, setDraft] = useState('')
-    const input = useRef(null)
+    const [{ lang, steps }, setTalk] = useState(saved)
     const launcher = useRef(null)
     const wasOpen = useRef(false)
     const list = useRef(null)
-    const request = useRef(null)
+    const t = chat[lang]
 
     useEffect(() => {
         try {
-            sessionStorage.setItem(STORE, JSON.stringify(items))
+            sessionStorage.setItem(STORE, JSON.stringify({ lang, steps }))
         } catch { /* private windows may block storage */ }
+    }, [lang, steps])
+
+    useEffect(() => {
         const box = list.current
-        if (!box) return
-        // A new form is read from its top; everything else from the newest line.
-        const form = items.at(-1)?.form
-        const turn = box.querySelector('.chat-turn:last-of-type')
-        box.scrollTo({ top: form && !form.sent ? turn.offsetTop - box.offsetTop - 12 : box.scrollHeight })
-    }, [items, open])
+        const last = box && [...box.querySelectorAll('.chat-turn')].at(-1)
+        if (last) box.scrollTo({ top: last.offsetTop - box.offsetTop - 12 })
+    }, [steps, open])
 
     useEffect(() => {
         document.documentElement.toggleAttribute('data-chat', open)
-        if (!open && wasOpen.current) launcher.current.focus()
+        if (open) list.current.focus({ preventScroll: true })
+        else if (wasOpen.current) launcher.current.focus()
         wasOpen.current = open
-        if (open && matchMedia('(hover: hover)').matches) input.current.focus()
     }, [open])
 
-    useEffect(() => () => request.current?.abort(), [])
-
     const close = () => setOpen(false)
-
-    const ask = async (text) => {
-        const question = text.trim()
-        if (!question || busy) return
-        const before = [...items, { from: 'visitor', text: question }]
-        setDraft('')
-        setItems([...before, { from: 'assistant', text: '' }])
-        setBusy(true)
-        const reply = { from: 'assistant', text: '' }
-        const show = () => setItems([...before, { ...reply }])
-        try {
-            request.current = new AbortController()
-            const response = await fetch('/api/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: history(before) }),
-                signal: request.current.signal,
-            })
-            if (!response.ok) throw new Error(response.status === 429 ? 'busy' : 'failed')
-            const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
-            let rest = ''
-            for (;;) {
-                const { done, value } = await reader.read()
-                if (done) break
-                const lines = (rest + value).split('\n')
-                rest = lines.pop()
-                for (const line of lines) {
-                    const part = JSON.parse(line)
-                    if (part.error) throw new Error(part.error)
-                    if (part.text) reply.text += part.text
-                    if (part.form) reply.form = part.form
-                }
-                show()
-            }
-            if (!reply.text && !reply.form) throw new Error('failed')
-        } catch (error) {
-            if (error.name === 'AbortError') return
-            const problem = { from: 'assistant', problem: true, text: PROBLEMS[error.message] || PROBLEMS.failed }
-            setItems([...before, ...(reply.text ? [reply] : []), problem])
-        } finally {
-            setBusy(false)
-        }
+    const add = (step) => {
+        setTalk({ lang, steps: [...steps, step] })
+        // The tapped button is replaced by the answer, so keep the keyboard in the chat.
+        list.current.focus({ preventScroll: true })
     }
-
-    const startAgain = () => {
-        request.current?.abort()
-        setBusy(false)
-        setItems([])
-    }
-
-    const markSent = (index) => setItems((all) => all.map((item, i) => (i === index ? { ...item, form: { ...item.form, sent: true } } : item)))
 
     if (!open) {
         return (
-            <button ref={launcher} type="button" className="chat-launcher" aria-label="Ask our AI assistant" onClick={() => setOpen(true)}>
-                <Buddy /><span>Ask AI</span>
+            <button ref={launcher} type="button" className="chat-launcher" aria-label="Quick answers" onClick={() => setOpen(true)}>
+                <Buddy /><span>Quick answers</span>
             </button>
         )
     }
 
-    const waiting = busy && !items.at(-1)?.text
+    const left = t.topics.filter((topic) => !steps.includes(topic.id))
+    const last = steps.at(-1)
+    const filling = last?.need !== undefined && !last.sent
+
     return (
-        <section className="chat" role="dialog" aria-label="AI assistant" onKeyDown={(event) => event.key === 'Escape' && close()}>
+        <section className="chat" role="dialog" aria-label={t.title} lang={lang} onKeyDown={(event) => event.key === 'Escape' && close()}>
             <header>
-                <Buddy talking={busy} />
-                <h2>AI assistant</h2>
-                {items.length > 0 && <button type="button" onClick={startAgain}>Start again</button>}
-                <button type="button" onClick={close}>Close</button>
+                <Buddy />
+                <h2>{t.title}</h2>
+                <button type="button" lang={lang === 'en' ? 'hi' : 'en'} onClick={() => setTalk({ lang: lang === 'en' ? 'hi' : 'en', steps })}>{t.other}</button>
+                <button type="button" onClick={close}>{t.close}</button>
             </header>
-            <div className="chat-list" ref={list} role="log" aria-live="polite" aria-busy={busy} tabIndex={0}>
-                <p className="chat-item">{HELLO}</p>
-                {items.map((item, i) => (
+            <div className="chat-list" ref={list} role="log" tabIndex={0} aria-label={t.title}>
+                <p className="chat-item">{t.hello}</p>
+                {steps.map((step, i) => (
                     <div key={i} className="chat-turn">
-                        {item.text && <p className="chat-item" data-from={item.from}>{withLinks(item.text)}</p>}
-                        {item.problem && <a className="button" href={whatsApp(items.findLast((other) => other.from === 'visitor')?.text)} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>}
-                        {item.form && <LeadForm form={item.form} onSent={() => markSent(i)} />}
+                        <Turn t={t} step={step} onSent={() => setTalk({ lang, steps: steps.map((other, j) => (j === i ? { ...other, sent: true } : other)) })} onLeave={close} />
                     </div>
                 ))}
-                {waiting && <p className="chat-item chat-wait"><i /><i /><i /><span className="sr-only">Writing a reply</span></p>}
-                {items.length === 0 && <div className="chat-starters">{STARTERS.map((text) => <button key={text} type="button" onClick={() => ask(text)}>{text}</button>)}</div>}
+                {!filling && (
+                    <div className="chat-choices">
+                        {last !== 'start' && <button type="button" className="chat-main" onClick={() => add('start')}>{t.start}</button>}
+                        {last === 'start'
+                            ? t.needs.map((name, need) => <button key={name} type="button" onClick={() => add({ need })}>{name}</button>)
+                            : left.map((topic) => <button key={topic.id} type="button" onClick={() => add(topic.id)}>{topic.q}</button>)}
+                    </div>
+                )}
+                {steps.length > 0 && <button type="button" className="chat-restart" onClick={() => { setTalk({ lang, steps: [] }); list.current.focus() }}>{t.restart}</button>}
             </div>
-            <form className="chat-ask" onSubmit={(event) => { event.preventDefault(); ask(draft) }}>
-                <label className="sr-only" htmlFor="chat-input">Your message</label>
-                <input id="chat-input" ref={input} value={draft} maxLength={800} autoComplete="off" placeholder="Type your message" onChange={(event) => setDraft(event.target.value)} />
-                <button type="submit" disabled={busy || !draft.trim()}>Send</button>
-            </form>
-            <p className="chat-note">AI can make mistakes. <a href={whatsApp()} target="_blank" rel="noopener noreferrer">Talk to Ashish on WhatsApp</a></p>
+            <p className="chat-note">{t.note} <a href={whatsApp()} target="_blank" rel="noopener noreferrer">{t.whatsApp}</a></p>
         </section>
     )
 }
 
-function LeadForm({ form, onSent }) {
-    const [state, setState] = useState('idle')
+function Turn({ t, step, onSent, onLeave }) {
+    if (step === 'start') return <><p className="chat-item" data-from="visitor">{t.start}</p><p className="chat-item">{t.whatNeed}</p></>
+    if (step?.need !== undefined) {
+        return (
+            <>
+                <p className="chat-item" data-from="visitor">{t.needs[step.need]}</p>
+                {step.sent ? <p className="chat-item chat-sent" role="status">{t.sent}</p> : <><p className="chat-item">{t.form}</p><LeadForm t={t} need={needs[step.need]} onSent={onSent} /></>}
+            </>
+        )
+    }
+    const topic = t.topics.find((other) => other.id === step)
+    if (!topic) return null
+    return (
+        <>
+            <p className="chat-item" data-from="visitor">{topic.q}</p>
+            <div className="chat-item">
+                <p>{topic.a}</p>
+                {topic.sites && <ul>{topic.sites.map(([name, url]) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{name}</a></li>)}</ul>}
+                {topic.to && <p><Link to={topic.to} onClick={onLeave}>{topic.link}</Link></p>}
+            </div>
+        </>
+    )
+}
+
+function LeadForm({ t, need, onSent }) {
+    const [sending, setSending] = useState(false)
     const [problem, setProblem] = useState('')
-    if (form.sent) return <p className="chat-item chat-sent" role="status">Sent. Ashish will reply within 24 hours.</p>
 
     const submit = async (event) => {
         event.preventDefault()
         const data = Object.fromEntries(new FormData(event.currentTarget))
-        if (!data.phone.trim() && !data.email.trim()) return setProblem('Add a phone number or an email, so Ashish can reply.')
+        if (!data.phone.trim() && !data.email.trim()) return setProblem('noContact')
         setProblem('')
-        setState('sending')
+        setSending(true)
         try {
             const response = await fetch('/api/send-email', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     ...data,
-                    service: SERVICES[form.service],
+                    service: need,
                     submittedAt: new Date().toLocaleString('en-IN'),
                     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                    sourceUrl: `${location.href} (AI chat)`,
+                    sourceUrl: `${location.href} (website chat)`,
                 }),
             })
             if (!response.ok) throw new Error()
-            trackLeadConversion({ pagePath: `${location.pathname} (AI chat)`, service: form.service })
+            trackLeadConversion({ pagePath: `${location.pathname} (chat)`, service: need })
             return onSent()
         } catch {
-            setState('idle')
-            return setProblem('The form was not sent. Try again, or use WhatsApp below.')
+            setSending(false)
+            return setProblem('notSent')
         }
     }
 
     return (
         <form className="chat-lead" onSubmit={submit}>
-            <label>Your name<input name="name" autoComplete="name" required /></label>
-            <label>Phone or WhatsApp<input name="phone" type="tel" autoComplete="tel" maxLength={25} /></label>
-            <label>Email<input name="email" type="email" autoComplete="email" /></label>
-            <label>What you need<textarea name="message" rows={3} required defaultValue={form.summary} /></label>
+            <label>{t.name}<input name="name" autoComplete="name" required /></label>
+            <label>{t.phone}<input name="phone" type="tel" autoComplete="tel" maxLength={25} /></label>
+            <label>{t.email}<input name="email" type="email" autoComplete="email" /></label>
+            <label>{t.message}<textarea name="message" rows={3} required /></label>
             <input className="trap" name="companyWebsite" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-            {problem && <p role="alert">{problem}</p>}
-            <button type="submit" className="button" disabled={state === 'sending'}>{state === 'sending' ? 'Sending' : 'Send to Ashish'}</button>
+            {problem && <p role="alert">{t[problem]}</p>}
+            <button type="submit" className="button" disabled={sending}>{sending ? t.sending : t.send}</button>
         </form>
     )
 }

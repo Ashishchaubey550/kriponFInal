@@ -27,7 +27,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['api/**/*.js', 'server/**/*.js'],
+    files: ['api/**/*.js'],
     languageOptions: { globals: globals.node },
   },
 ])

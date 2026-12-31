@@ -10,9 +10,9 @@ const BODY = [
     '.xx..xx.',
 ]
 
-export default function Buddy({ talking = false }) {
+export default function Buddy() {
     return (
-        <svg className="buddy" data-talking={talking} viewBox="0 0 80 80" aria-hidden="true">
+        <svg className="buddy" viewBox="0 0 80 80" aria-hidden="true">
             {BODY.flatMap((row, y) => [...row].map((cell, x) => cell === 'x' && (
                 <rect key={`${x}-${y}`} x={x * 10} y={y * 10} width="10.3" height="10.3" className={y < 2 || y === 7 ? 'shade' : undefined} />
             )))}
