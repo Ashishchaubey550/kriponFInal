@@ -24,7 +24,7 @@ export default function ProjectPage() {
                             </div>
                             <div className="case-images">
                                 <img src={project.desktop} alt={`${project.title} website on a computer`} width="1600" height="1000" loading="lazy" decoding="async" />
-                                <img src={project.phone} alt={`${project.title} website on a phone`} width="780" height="1688" loading="lazy" decoding="async" />
+                                <img className="case-phone" src={project.phone} alt={`${project.title} website on a phone`} width="780" height="1688" loading="lazy" decoding="async" />
                             </div>
                         </div>
                     </section>

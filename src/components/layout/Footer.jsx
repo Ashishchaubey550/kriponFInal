@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import StretchText from '../ui/StretchText'
 import Logo from '../ui/Logo'
 import { EMAIL, PHONE, PHONE_LABEL, whatsApp } from '../../data/site'
 
@@ -26,7 +27,7 @@ export default function Footer({ invite = true }) {
             <div className="wrap">
                 {invite && (
                     <div className="invite">
-                        <h2 className="display">Tell us about your business.</h2>
+                        <StretchText lines={['Tell us about', 'your business']} />
                         <div>
                             <p>Send a line or two about what you do. We reply within 24 hours with ideas and a price.</p>
                             <div className="actions">

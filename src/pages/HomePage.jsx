@@ -1,46 +1,22 @@
-import { Link } from 'react-router-dom'
 import SeoMeta from '../components/ui/SeoMeta'
-import Showcase from '../components/ui/Showcase'
-import Steps from '../components/ui/Steps'
+import Hero from '../components/ui/Hero'
+import ServicePanels from '../components/ui/ServicePanels'
+import Process from '../components/ui/Process'
 import Questions from '../components/ui/Questions'
 import Footer from '../components/layout/Footer'
-import { featuredProjects } from '../data/projects'
-import { homeFaqs, services } from '../data/site'
+import { homeFaqs } from '../data/site'
 
 export default function HomePage() {
     return (
         <>
             <SeoMeta path="/" />
-            <Showcase />
+            <Hero />
 
-            <section className="wrap section split">
-                <h2 className="heading">What we make</h2>
-                <ul className="service-list">
-                    {services.map((service) => (
-                        <li key={service.id}>
-                            <h3><Link to={`/services#${service.id}`}>{service.name}</Link></h3>
-                            <p>{service.text}</p>
-                        </li>
-                    ))}
-                </ul>
-            </section>
-
-            <section className="wrap section">
-                <div className="section-top">
-                    <h2 className="heading">Built around what their customers need to see</h2>
-                    <Link to="/projects" className="text-link">See all our work</Link>
+            <section aria-labelledby="services-title">
+                <div className="wrap services-title">
+                    <h2 id="services-title" className="display">What we make. Try it.</h2>
                 </div>
-                <div className="work-grid">
-                    {featuredProjects.map((project) => (
-                        <a key={project.id} className={`work work-${project.id}`} href={project.link} target="_blank" rel="noopener noreferrer">
-                            <span className="work-image" style={{ '--bg': project.bg }}>
-                                <img src={project.detail} alt={`A page from the ${project.title} website`} loading="lazy" decoding="async" />
-                            </span>
-                            <h3>{project.title}</h3>
-                            <p>{project.text}</p>
-                        </a>
-                    ))}
-                </div>
+                <ServicePanels />
             </section>
 
             <section className="price">
@@ -50,7 +26,7 @@ export default function HomePage() {
                 </div>
             </section>
 
-            <Steps />
+            <Process />
 
             <section className="wrap section split">
                 <h2 className="heading">You work with Ashish</h2>

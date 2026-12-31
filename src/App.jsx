@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import Header from './components/layout/Header'
@@ -27,6 +27,15 @@ function ScrollToPlace() {
     return null
 }
 
+// A slanted violet sheet slides away whenever a new page opens.
+function PageWipe() {
+    const { pathname } = useLocation()
+    const [first] = useState(pathname)
+    const [moved, setMoved] = useState(false)
+    if (!moved && pathname !== first) setMoved(true)
+    return moved ? <div key={pathname} className="page-wipe" aria-hidden="true" /> : null
+}
+
 export default function App() {
     return (
         <BrowserRouter>
@@ -50,6 +59,7 @@ export default function App() {
                     <ScrollToPlace />
                 </Suspense>
             </main>
+            <PageWipe />
             <WhatsAppButton />
             <Analytics />
         </BrowserRouter>
