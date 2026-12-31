@@ -6,7 +6,7 @@ import Button from '../components/ui/button'
 import Help from '../components/ui/help'
 import hellofrom from '../assets/Hellofromzet.webp'
 import homepage from '../assets/HomePage.webp'
-import Team from '../components/ui/Team'
+import Founder from '../components/ui/Founder'
 import FAQ from '../components/ui/FAQ'
 import Testimonials from '../components/ui/Testimonials'
 import CallToAction from '../components/ui/CallToAction'
@@ -185,7 +185,7 @@ function HomePage() {
                         More Projects
                     </Button>
 
-                    <Team />
+                    <Founder />
                     <Testimonials />
                     <FAQ />
                     <CallToAction />

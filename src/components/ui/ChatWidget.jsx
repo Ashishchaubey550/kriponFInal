@@ -155,7 +155,7 @@ export default function ChatWidget() {
             } else if (lowerText.includes('time') || lowerText.includes('how long') || lowerText.includes('when') || lowerText.includes('fast')) {
                 botReply = "We believe in rapid deployment. Standard websites are launched within 2-4 weeks. Complex MVPs and mobile apps typically launch in 6-12 weeks."
             } else if (lowerText.includes('founder') || lowerText.includes('owner') || lowerText.includes('who created')) {
-                botReply = "Kripon Digital was founded by Ashish Chaubey and his amazing team! They oversee all our premium software projects. Would you like to speak with the team?"
+                botReply = "Kripon Digital was founded by Ashish Chaubey, who leads our projects. Would you like to talk about yours?"
                 showActions = true
             } else if (lowerText.includes('ashish')) {
                 botReply = "Ashish Chaubey is our incredible founder! He leads Kripon Digital to build scalable tech for startups."
