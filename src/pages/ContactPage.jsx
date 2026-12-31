@@ -10,6 +10,7 @@ function ContactPage() {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [status, setStatus] = useState('idle')
     const [errorMessage, setErrorMessage] = useState('')
+    const [whatsAppText, setWhatsAppText] = useState('')
     const [searchParams] = useSearchParams()
     const [selectedService, setSelectedService] = useState(() => searchParams.get('service') || '')
 
@@ -34,6 +35,8 @@ function ContactPage() {
 
         const name = String(formData.get('name') || '').trim()
         const email = String(formData.get('email') || '').trim()
+        const phone = String(formData.get('phone') || '').trim()
+        const companyWebsite = String(formData.get('company_website') || '')
         const preferredDate = String(formData.get('Preferred Call Date') || '').trim()
         const timeSlot = String(formData.get('Preferred Time Slot') || '').trim()
         const service = String(formData.get('service') || '').trim()
@@ -68,6 +71,8 @@ function ContactPage() {
                 body: JSON.stringify({
                     name,
                     email,
+                    phone,
+                    companyWebsite,
                     service: serviceLabel,
                     preferredDate,
                     timeSlot,
@@ -101,6 +106,7 @@ function ContactPage() {
             setSelectedService('')
             setStatus('success')
         } catch (error) {
+            setWhatsAppText(`Hi Kripon Digital! I'm ${name}. I need: ${serviceLabel}. ${message}`)
             setStatus('error')
             setErrorMessage(error.message || 'Failed to send. Please try again.')
         } finally {
@@ -119,9 +125,15 @@ function ContactPage() {
                     <h1 className="text-4xl md:text-5xl lg:text-7xl font-medium text-center mb-6 tracking-tight">
                         Let's work together
                     </h1>
-                    <p className="text-gray-400 text-center text-base md:text-xl max-w-2xl mb-10 md:mb-16">
+                    <p className="text-gray-400 text-center text-base md:text-xl max-w-2xl mb-8">
                         Let's build something impactful together - whether it's your brand, your website, or your next big idea.
                     </p>
+
+                    <div className="w-full flex flex-col sm:flex-row gap-3 justify-center mb-10 md:mb-14 text-center">
+                        <a href="https://wa.me/917024306915?text=Hi%20Kripon%20Digital!%20I%20want%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#25D366] px-7 py-3.5 font-semibold text-black hover:brightness-110 transition">Chat on WhatsApp</a>
+                        <a href="tel:+918823850908" className="rounded-full border border-white/20 px-7 py-3.5 font-semibold text-white hover:border-[#8A38F5] transition-colors">Call +91 8823850908</a>
+                        <a href="mailto:digital@kripon.in" className="rounded-full border border-white/20 px-7 py-3.5 font-semibold text-white hover:border-[#8A38F5] transition-colors">digital@kripon.in</a>
+                    </div>
 
                     {status === 'success' && (
                         <div className="w-full mb-8 rounded-2xl border border-[#8A38F5]/35 bg-[linear-gradient(135deg,rgba(138,56,245,0.2)_0%,rgba(52,11,115,0.12)_100%)] p-6 backdrop-blur-sm">
@@ -136,6 +148,14 @@ function ContactPage() {
                             <p className="text-red-200 text-sm md:text-base font-medium">
                                 {errorMessage}
                             </p>
+                            <a
+                                href={`https://wa.me/917024306915?text=${encodeURIComponent(whatsAppText)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-4 inline-flex rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-black"
+                            >
+                                Send it on WhatsApp instead
+                            </a>
                         </div>
                     )}
 
@@ -150,7 +170,8 @@ function ContactPage() {
                                     type="text"
                                     id="name"
                                     name="name"
-                                    placeholder="Jayesh"
+                                    placeholder="Your name"
+                                    autoComplete="name"
                                     required
                                     className="w-full bg-white/10 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-[#8A38F5]/70 focus:ring-2 focus:ring-[#8A38F5]/25 focus:shadow-[0_0_0_3px_rgba(138,56,245,0.12)] transition-all text-white placeholder:text-white/30"
                                 />
@@ -161,36 +182,50 @@ function ContactPage() {
                                     type="email"
                                     id="email"
                                     name="email"
-                                    placeholder="digital@kripon.in"
+                                    placeholder="you@example.com"
+                                    autoComplete="email"
                                     required
                                     className="w-full bg-white/10 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-[#8A38F5]/70 focus:ring-2 focus:ring-[#8A38F5]/25 focus:shadow-[0_0_0_3px_rgba(138,56,245,0.12)] transition-all text-white placeholder:text-white/30"
                                 />
                             </div>
                         </div>
 
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="phone" className="text-sm font-medium text-gray-400 ml-1">Phone or WhatsApp (optional)</label>
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="+91 98765 43210"
+                                autoComplete="tel"
+                                maxLength={25}
+                                className="w-full bg-white/10 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-[#8A38F5]/70 focus:ring-2 focus:ring-[#8A38F5]/25 focus:shadow-[0_0_0_3px_rgba(138,56,245,0.12)] transition-all text-white placeholder:text-white/30"
+                            />
+                        </div>
+
+                        <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="flex flex-col gap-2">
-                                <label htmlFor="preferredDate" className="text-sm font-medium text-gray-400 ml-1">Preferred Call Date</label>
+                                <label htmlFor="preferredDate" className="text-sm font-medium text-gray-400 ml-1">Preferred Call Date (optional)</label>
                                 <input
                                     type="date"
                                     id="preferredDate"
                                     name="Preferred Call Date"
                                     min={new Date().toISOString().split('T')[0]}
-                                    required
                                     className="w-full bg-white/10 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-[#8A38F5]/70 focus:ring-2 focus:ring-[#8A38F5]/25 focus:shadow-[0_0_0_3px_rgba(138,56,245,0.12)] transition-all text-white scheme-dark"
                                 />
                             </div>
                             <div className="flex flex-col gap-2">
-                                <label htmlFor="timeSlot" className="text-sm font-medium text-gray-400 ml-1">Preferred Time Slot</label>
+                                <label htmlFor="timeSlot" className="text-sm font-medium text-gray-400 ml-1">Preferred Time Slot (optional)</label>
                                 <div className="relative">
                                     <select
                                         id="timeSlot"
                                         name="Preferred Time Slot"
                                         className="w-full bg-white/10 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-[#8A38F5]/70 focus:ring-2 focus:ring-[#8A38F5]/25 focus:shadow-[0_0_0_3px_rgba(138,56,245,0.12)] transition-all text-white appearance-none cursor-pointer"
                                         defaultValue=""
-                                        required
                                     >
-                                        <option value="" disabled className="bg-black text-gray-400">Select a slot...</option>
+                                        <option value="" className="bg-black text-gray-400">Any time</option>
                                         <option value="09:00-11:00" className="bg-black text-white">09:00 AM - 11:00 AM</option>
                                         <option value="11:00-13:00" className="bg-black text-white">11:00 AM - 01:00 PM</option>
                                         <option value="13:00-15:00" className="bg-black text-white">01:00 PM - 03:00 PM</option>
@@ -206,7 +241,7 @@ function ContactPage() {
                         </div>
 
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="service" className="text-sm font-medium text-gray-400 ml-1">Service Needed ?</label>
+                            <label htmlFor="service" className="text-sm font-medium text-gray-400 ml-1">Service Needed</label>
                             <div className="relative">
                                 <select
                                     id="service"
@@ -245,17 +280,17 @@ function ContactPage() {
                         )}
 
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="message" className="text-sm font-medium text-gray-400 ml-1">What Can I Help You...</label>
+                            <label htmlFor="message" className="text-sm font-medium text-gray-400 ml-1">What can we help you with?</label>
                             <textarea
                                 id="message"
                                 name="message"
                                 rows={6}
                                 placeholder="Tell us about your project goals, timeline, and what you need help with..."
                                 required
-                                minLength={30}
+                                minLength={10}
                                 className="w-full bg-white/10 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-[#8A38F5]/70 focus:ring-2 focus:ring-[#8A38F5]/25 focus:shadow-[0_0_0_3px_rgba(138,56,245,0.12)] transition-all text-white placeholder:text-white/30 resize-none"
                             ></textarea>
-                            <p className="text-xs text-gray-500 ml-1">Please add at least 30 characters so we can understand your requirements clearly.</p>
+                            <p className="text-xs text-gray-500 ml-1">A line or two is enough. We can go through the details on a call.</p>
                         </div>
 
                         <Button

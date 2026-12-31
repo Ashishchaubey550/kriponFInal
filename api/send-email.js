@@ -11,7 +11,7 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
 }
 
-function buildNotificationHtml({ name, email, service, preferredDate, timeSlot, message, customRequirement, submittedAt, timezone, sourceUrl }) {
+function buildNotificationHtml({ name, email, phone, service, preferredDate, timeSlot, message, customRequirement, submittedAt, timezone, sourceUrl }) {
   return `
 <!DOCTYPE html>
 <html>
@@ -46,6 +46,12 @@ function buildNotificationHtml({ name, email, service, preferredDate, timeSlot, 
         <div class="field-label">Email</div>
         <div class="field-value"><a href="mailto:${escapeHtml(email)}" style="color:#8A38F5;text-decoration:none;">${escapeHtml(email)}</a></div>
       </div>
+      ${phone ? `
+      <div class="field">
+        <div class="field-label">Phone / WhatsApp</div>
+        <div class="field-value">${escapeHtml(phone)}</div>
+      </div>
+      ` : ''}
       <div class="field">
         <div class="field-label">Service Needed</div>
         <div class="field-value">${escapeHtml(service)}</div>
@@ -58,7 +64,7 @@ function buildNotificationHtml({ name, email, service, preferredDate, timeSlot, 
       ` : ''}
       <div class="field">
         <div class="field-label">Preferred Call</div>
-        <div class="field-value">${escapeHtml(preferredDate)} | ${escapeHtml(timeSlot)}</div>
+        <div class="field-value">${escapeHtml(preferredDate || 'Any day')} | ${escapeHtml(timeSlot || 'Any time')}</div>
       </div>
       <div class="field">
         <div class="field-label">Project Brief</div>
@@ -135,7 +141,12 @@ export default async function handler(req, res) {
     return res.status(500).json({ success: false, message: 'Email service not configured.' })
   }
 
-  const { name, email, service, preferredDate, timeSlot, message, customRequirement, submittedAt, timezone, sourceUrl } = req.body
+  const { name, email, phone, companyWebsite, service, preferredDate, timeSlot, message, customRequirement, submittedAt, timezone, sourceUrl } = req.body || {}
+
+  // Hidden field that only spam bots fill in.
+  if (companyWebsite) {
+    return res.status(200).json({ success: true, message: 'Emails sent successfully.' })
+  }
 
   if (!name || !email || !service || !message) {
     return res.status(400).json({ success: false, message: 'Missing required fields: name, email, service, message.' })
@@ -157,28 +168,27 @@ export default async function handler(req, res) {
       to: EMAIL_USER,
       replyTo: email,
       subject: `New Lead: ${service} — ${name}`,
-      html: buildNotificationHtml({ name, email, service, preferredDate, timeSlot, message, customRequirement, submittedAt, timezone, sourceUrl })
+      html: buildNotificationHtml({ name, email, phone, service, preferredDate, timeSlot, message, customRequirement, submittedAt, timezone, sourceUrl })
     })
 
-    await transporter.sendMail({
-      from: `"Kripon Digital" <${EMAIL_USER}>`,
-      to: email,
-      subject: `Thank you for reaching out — Kripon Digital`,
-      html: buildThankYouHtml(name)
-    })
+    // The lead has already arrived, so a failed thank-you email must not show the visitor an error.
+    try {
+      await transporter.sendMail({
+        from: `"Kripon Digital" <${EMAIL_USER}>`,
+        to: email,
+        subject: `Thank you for reaching out — Kripon Digital`,
+        html: buildThankYouHtml(name)
+      })
+    } catch (error) {
+      console.error('Thank-you email error:', error)
+    }
 
     return res.status(200).json({ success: true, message: 'Emails sent successfully.' })
   } catch (error) {
     console.error('Email send error:', error)
     return res.status(500).json({
       success: false,
-      message: 'Failed to send email. Please try again later.',
-      debug: {
-        errorMessage: error.message,
-        code: error.code,
-        response: error.response,
-        command: error.command
-      }
+      message: 'Failed to send email. Please try again later.'
     })
   }
 }

@@ -13,7 +13,7 @@ function ProjectPage() {
         <div className='w-full bg-black min-h-screen pt-32.5 lg:pt-37.5'>
             <SeoMeta path="/projects" />
             <CustomCursor />
-            <ProjectsList heading="h1" />
+            <ProjectsList heading="h1" showAll />
 
             <BenefitsSection />
             <CallToAction />
