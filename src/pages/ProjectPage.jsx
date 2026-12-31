@@ -1,11 +1,24 @@
+import { useState } from 'react'
 import SeoMeta from '../components/ui/SeoMeta'
 import Footer from '../components/layout/Footer'
+import WorkJourney from '../components/ui/WorkJourney'
 import { featuredProjects, moreProjects } from '../data/projects'
 
 export default function ProjectPage() {
+    // People who ask for less motion get the same work as a plain page.
+    const [still] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
     return (
         <>
             <SeoMeta path="/projects" />
+            {still ? <StillWork /> : <WorkJourney />}
+            <Footer />
+        </>
+    )
+}
+
+function StillWork() {
+    return (
+        <>
             <div className="wrap page-top">
                 <h1 className="display">Websites that look like the people who own them</h1>
             </div>
@@ -43,7 +56,6 @@ export default function ProjectPage() {
                     ))}
                 </ul>
             </section>
-            <Footer />
         </>
     )
 }
