@@ -1,81 +1,81 @@
-import karw from '../assets/projects/karw-studio.webp'
-import mark from '../assets/projects/mark-construction.webp'
-import roop from '../assets/projects/roop.webp'
-import solar from '../assets/projects/indian-solar.webp'
+import markDesktop from '../assets/work/mark-desktop.webp'
+import markPhone from '../assets/work/mark-phone.webp'
+import markDetail from '../assets/work/mark-detail.webp'
+import karwDesktop from '../assets/work/karw-desktop.webp'
+import karwPhone from '../assets/work/karw-phone.webp'
+import karwDetail from '../assets/work/karw-detail.webp'
+import roopDesktop from '../assets/work/roop-desktop.webp'
+import roopPhone from '../assets/work/roop-phone.webp'
+import roopDetail from '../assets/work/roop-detail.webp'
+import solarDesktop from '../assets/work/solar-desktop.webp'
+import solarPhone from '../assets/work/solar-phone.webp'
+import solarDetail from '../assets/work/solar-detail-phone.webp'
 import teethwhite from '../assets/projects/teethwhite.webp'
 import spark from '../assets/sparkluminarius.webp'
 import dpEnterprises from '../assets/dpEnter.webp'
 import numaira from '../assets/spaa.webp'
 import resume from '../assets/resume.webp'
 
-// Large cards on the home page and at the top of the projects page.
+// Each project lends its colours to the page: bg = background, ink = text.
 export const featuredProjects = [
     {
-        id: 'mark-construction',
+        id: 'mark',
+        tab: 'Builder',
         title: 'Mark Construction',
-        description: 'Construction and interiors website with a 3D house, Hyderabad',
-        image: mark,
+        kind: 'Construction and interiors, Hyderabad',
+        text: 'A floor plan draws itself as you scroll, then you walk through the finished home room by room.',
         link: 'https://mark-construction-v2.vercel.app',
+        bg: '#1d5a40',
+        ink: '#fbf3e2',
+        desktop: markDesktop,
+        phone: markPhone,
+        detail: markDetail,
     },
     {
-        id: 'karw-studio',
+        id: 'karw',
+        tab: 'Interior studio',
         title: 'KARW Studio',
-        description: 'Interior and architecture studio website, Bengaluru',
-        image: karw,
+        kind: 'Interior and architecture studio, Bengaluru',
+        text: 'Carved arches frame the studio’s own photos, so the site feels like the rooms they design.',
         link: 'https://karw-demo.vercel.app',
+        bg: '#e9c3a0',
+        ink: '#33180b',
+        desktop: karwDesktop,
+        phone: karwPhone,
+        detail: karwDetail,
     },
     {
         id: 'roop',
+        tab: 'Clothing brand',
         title: 'ROOP',
-        description: 'Online store for a streetwear brand',
-        image: roop,
+        kind: 'Online store for a streetwear brand',
+        text: 'A full store with search, wishlist, cart and customer accounts, as loud as the T-shirts it sells.',
         link: 'https://roop-alpha.vercel.app',
+        bg: '#62cdb9',
+        ink: '#06231d',
+        desktop: roopDesktop,
+        phone: roopPhone,
+        detail: roopDetail,
     },
     {
-        id: 'indian-solar',
+        id: 'solar',
+        tab: 'Solar company',
         title: 'Indian Solar Green Energy',
-        description: 'Solar company website with a savings calculator, Gorakhpur',
-        image: solar,
+        kind: 'Solar installation, Gorakhpur',
+        text: 'Visitors enter their electricity bill and see the system size, roof area and savings.',
         link: 'https://indian-solar-energy.vercel.app',
-    },
-    {
-        id: 'spark-luminaires',
-        title: 'Spark Luminaires',
-        description: 'Website for a decorative LED lighting company',
-        image: spark,
-        mockup: true,
-        link: 'https://www.thesparkluminaires.com/',
+        bg: '#a9d4f1',
+        ink: '#0a2a1e',
+        desktop: solarDesktop,
+        phone: solarPhone,
+        detail: solarDetail,
     },
 ]
 
-// Smaller cards, shown on the projects page only.
 export const moreProjects = [
-    {
-        id: 'teethwhite',
-        title: 'TeethWhite',
-        description: 'Dental clinic website with online appointment booking',
-        image: teethwhite,
-        link: 'https://dentist-product-seven.vercel.app',
-    },
-    {
-        id: 'dp-enterprises',
-        title: 'DP Enterprises',
-        description: 'Website for an industrial pumps and flow control supplier',
-        image: dpEnterprises,
-        mockup: true,
-    },
-    {
-        id: 'numaira-spa',
-        title: 'Numaira Spa',
-        description: 'Spa and wellness centre website',
-        image: numaira,
-        mockup: true,
-    },
-    {
-        id: 'resume-builder',
-        title: 'AI Resume Builder',
-        description: 'Web app that improves resumes with AI',
-        image: resume,
-        mockup: true,
-    },
+    { id: 'spark', title: 'Spark Luminaires', kind: 'Decorative LED lighting company', image: spark, link: 'https://www.thesparkluminaires.com/' },
+    { id: 'dp', title: 'DP Enterprises', kind: 'Industrial pumps and flow control', image: dpEnterprises },
+    { id: 'teethwhite', title: 'TeethWhite', kind: 'Dental clinic website with online booking', image: teethwhite, link: 'https://dentist-product-seven.vercel.app' },
+    { id: 'numaira', title: 'Numaira Spa', kind: 'Spa and wellness centre', image: numaira },
+    { id: 'resume', title: 'AI Resume Builder', kind: 'Web app that improves resumes with AI', image: resume },
 ]

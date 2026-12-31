@@ -1,25 +1,49 @@
-import React from 'react'
-import ProjectsList from '../components/ui/ProjectsList'
-import CustomCursor from '../components/ui/CustomCursor'
-
-
-import CallToAction from '../components/ui/CallToAction'
-import Footer from '../components/layout/Footer'
-import BenefitsSection from '../components/ui/BenefitsSection'
 import SeoMeta from '../components/ui/SeoMeta'
+import Footer from '../components/layout/Footer'
+import { featuredProjects, moreProjects } from '../data/projects'
 
-function ProjectPage() {
+export default function ProjectPage() {
     return (
-        <div className='w-full bg-black min-h-screen pt-32.5 lg:pt-37.5'>
+        <>
             <SeoMeta path="/projects" />
-            <CustomCursor />
-            <ProjectsList heading="h1" showAll />
+            <div className="wrap page-top">
+                <h1 className="display">Websites that look like the people who own them</h1>
+            </div>
 
-            <BenefitsSection />
-            <CallToAction />
+            <div className="cases">
+                {featuredProjects.map((project) => (
+                    <section key={project.id} className="case" style={{ '--bg': project.bg, '--ink': project.ink }}>
+                        <div className="wrap">
+                            <div className="case-text">
+                                <h2 className="heading">{project.title}</h2>
+                                <div>
+                                    <p className="case-kind">{project.kind}</p>
+                                    <p className="lead">{project.text}</p>
+                                    <a className="button" href={project.link} target="_blank" rel="noopener noreferrer">Open the website</a>
+                                </div>
+                            </div>
+                            <div className="case-images">
+                                <img src={project.desktop} alt={`${project.title} website on a computer`} width="1600" height="1000" loading="lazy" decoding="async" />
+                                <img src={project.phone} alt={`${project.title} website on a phone`} width="780" height="1688" loading="lazy" decoding="async" />
+                            </div>
+                        </div>
+                    </section>
+                ))}
+            </div>
+
+            <section className="wrap section">
+                <h2 className="heading">More work</h2>
+                <ul className="more-work">
+                    {moreProjects.map((project) => (
+                        <li key={project.id}>
+                            <img src={project.image} alt={`${project.title} website`} loading="lazy" decoding="async" />
+                            <h3>{project.link ? <a href={project.link} target="_blank" rel="noopener noreferrer">{project.title}</a> : project.title}</h3>
+                            <p>{project.kind}</p>
+                        </li>
+                    ))}
+                </ul>
+            </section>
             <Footer />
-        </div>
+        </>
     )
 }
-
-export default ProjectPage

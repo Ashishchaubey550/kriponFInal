@@ -1,200 +1,67 @@
-import { useRef } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useGSAP } from '@gsap/react'
-import Button from '../components/ui/button'
-import Help from '../components/ui/help'
-import hellofrom from '../assets/Hellofromzet.webp'
-import homepage from '../assets/HomePage.webp'
-import Founder from '../components/ui/Founder'
-import FAQ from '../components/ui/FAQ'
-import Testimonials from '../components/ui/Testimonials'
-import CallToAction from '../components/ui/CallToAction'
-import Footer from '../components/layout/Footer'
-import CustomCursor from '../components/ui/CustomCursor'
-import HeroVideo from '../assets/heroVideo_optimized.mp4'
-import ProjectsList from '../components/ui/ProjectsList'
-import Threads from '../components/ui/Threads'
+import { Link } from 'react-router-dom'
 import SeoMeta from '../components/ui/SeoMeta'
-import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
+import Showcase from '../components/ui/Showcase'
+import Steps from '../components/ui/Steps'
+import Questions from '../components/ui/Questions'
+import Footer from '../components/layout/Footer'
+import { featuredProjects } from '../data/projects'
+import { homeFaqs, services } from '../data/site'
 
-gsap.registerPlugin(ScrollTrigger)
-
-import { useNavigate } from 'react-router-dom';
-
-function HomePage() {
-    const navigate = useNavigate();
-    const container = useRef()
-    const prefersReducedMotion = usePrefersReducedMotion()
-
-    useGSAP(() => {
-        if (prefersReducedMotion) return
-
-        gsap.from('.hero-text', {
-            y: 100,
-            opacity: 0,
-            duration: 1,
-            stagger: 0.2,
-            ease: 'power3.out'
-        })
-
-        gsap.utils.toArray('.reveal-section').forEach(section => {
-            gsap.from(section, {
-                scrollTrigger: {
-                    trigger: section,
-                    start: 'top 80%',
-                    once: true
-                },
-                y: 50,
-                opacity: 0,
-                duration: 1,
-                ease: 'power3.out'
-            })
-        })
-
-    }, { scope: container, dependencies: [prefersReducedMotion] })
-
+export default function HomePage() {
     return (
-        <div ref={container}>
+        <>
             <SeoMeta path="/" />
-            <CustomCursor />
-            <div className='relative mx-auto w-full min-h-screen'>
+            <Showcase />
 
-                <img
-                    className='absolute top-[100px] h-[1500px] w-full object-cover z-0'
-                    src={homepage}
-                    alt="Kripon Digital hero background"
-                    loading="eager"
-                    fetchPriority="high"
-                />
+            <section className="wrap section split">
+                <h2 className="heading">What we make</h2>
+                <ul className="service-list">
+                    {services.map((service) => (
+                        <li key={service.id}>
+                            <h3><Link to={`/services#${service.id}`}>{service.name}</Link></h3>
+                            <p>{service.text}</p>
+                        </li>
+                    ))}
+                </ul>
+            </section>
 
-                <div className="relative z-20 flex flex-col items-center pt-[160px] text-center w-full px-4">
-
-
-
-                    <div className='mb-8 lg:mb-[32px] w-full max-w-5xl lg:max-w-none'>
-                        <h1 className="hero-text text-5xl md:text-8xl lg:text-[121.1px] font-medium leading-tight lg:leading-[121px] tracking-tight lg:tracking-[-5.5px] text-[#FFFFFF]">
-                            Design with purpose,<br className="hidden md:block" /> Built for growth
-                        </h1>
-                    </div>
-
-                    <div className='mb-12 lg:mb-[72px] w-full max-w-4xl lg:max-w-none px-4 lg:px-0'>
-                        <h2 className="hero-text text-lg md:text-2xl lg:text-[26px] font-medium leading-relaxed lg:leading-[42px] text-[#FFFFFF99] opacity-60">
-                            Kripon Digital designs and develops high-end websites for brands and <br className="hidden lg:block" /> businesses, with a strong focus on precision, performance, and visual excellence.
-                        </h2>
-                    </div>
-
-                    <Button aria-label="Book a call with Kripon Digital" className='hero-text z-10 flex h-[36px] w-[92px] whitespace-nowrap items-center justify-center rounded-[999px] bg-[linear-gradient(180deg,#8A38F5_0%,#340B73_100%)] text-white shadow-[0px_2px_2px_-1px_#0000001A,0px_4px_10px_-2px_#0000000D] backdrop-blur-[10px] hover:opacity-90 mb-[100px]'>Book Call</Button>
-
-                    <div className='reveal-section w-full lg:w-[1200px] aspect-video lg:aspect-auto lg:h-[675px] bg-[#D9D9D9] mb-[100px] lg:mb-[200px] overflow-hidden relative rounded-xl lg:rounded-none'>
-                        <video
-                            src={HeroVideo}
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            preload="none"
-                            aria-label="Kripon Digital showreel"
-                            className='w-full h-full object-cover lg:scale-[1.25]'
-                        >
-                            <track kind="captions" srcLang="en" label="English" default />
-                        </video>
-                    </div>
-
-                    {/* About Section */}
-                    <div className='reveal-section w-full mb-[100px] lg:mb-[200px]'>
-                        <div className="flex justify-between items-center mb-0 px-6 lg:px-16 py-5 border-b border-white/10">
-                            <span className="text-[11px] lg:text-[13px] tracking-[3px] uppercase text-white/40 font-medium">// About Kripon°</span>
-                            <span className="text-[11px] lg:text-[13px] tracking-[3px] uppercase text-white/40 font-medium">Since 2024</span>
-                        </div>
-
-                        <div className="flex flex-col lg:flex-row min-h-[480px] lg:min-h-[560px]">
-
-                            {/* Left Column */}
-                            <div className="w-full lg:w-[55%] flex flex-col px-6 lg:px-16 py-12 lg:py-14 gap-10 relative overflow-hidden">
-                                <div className="absolute inset-0 z-0">
-                                    <Threads
-                                        color={[0.2235294117647059, 0.12156862745098039, 0.3803921568627451]}
-                                        amplitude={1.9}
-                                        distance={0}
-                                        enableMouseInteraction={true}
-                                    />
-                                </div>
-                                <h2 className="text-[34px] md:text-[50px] lg:text-[56px] xl:text-[62px] font-extrabold leading-[0.95] tracking-[-1px] lg:tracking-[-2px] text-white text-left uppercase italic relative z-10">
-                                    Sparking Ideas,<br />
-                                    Igniting Success.
-                                </h2>
-                                <p className="text-[11px] lg:text-[12px] leading-[22px] lg:leading-[24px] text-white/40 max-w-[480px] text-left mt-8">
-                                    We envision a world where design is not decoration, but direction. A world where brands and ideas grow through clarity, consistency, and soul.
-                                </p>
-                            </div>
-
-                            {/* Vertical Divider */}
-                            <div className="hidden lg:block w-px bg-white/10"></div>
-
-                            {/* Right Column */}
-                            <div className="w-full lg:w-[45%] flex flex-col px-6 lg:px-14 py-12 lg:py-14 bg-black text-left">
-                                <div className="space-y-7 lg:space-y-8 flex-1">
-                                    <div className="flex items-start gap-4">
-                                        <div className="w-[6px] h-[6px] rounded-full bg-white/80 mt-[9px] shrink-0"></div>
-                                        <div>
-                                            <h3 className="text-white font-bold text-[16px] lg:text-[17px] leading-[22px] mb-2">Harnessing the Power of Ideas</h3>
-                                            <p className="text-white/35 text-[13px] lg:text-[14px] leading-[22px]">We transform creative concepts into inspiring campaigns.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    {/* Services Cards */}
-                    <div className='reveal-section flex flex-col lg:flex-row w-full lg:max-w-[975px] items-stretch lg:items-center gap-6 px-4 lg:px-4 mb-[100px] lg:mb-[200px]'>
-
-                        <div className="w-full lg:w-1/2">
-                            <Help
-                                image={hellofrom}
-                                title="Web & App Development"
-                                description="Strategic design that positions AI products for trust and clarity."
-                                className="w-full h-full lg:min-h-[607px]"
-                                imageHeight="h-[300px] lg:h-[607px]"
-                            />
-                        </div>
-
-                        <div className='flex w-full lg:w-1/2 text-left flex-col gap-6 lg:gap-8'>
-                            <Help
-                                image={hellofrom}
-                                title="UX/UI design"
-                                description="Interfaces that adapt, predict, and respond intelligently."
-                                className="w-full"
-                                imageHeight="h-[250px] lg:h-[450px]"
-                            />
-                            <Help
-                                image={hellofrom}
-                                title="Video Editing"
-                                description="Frontend + backend + AI integrations — built for performance and scalability."
-                                className="w-full"
-                                imageHeight="h-[250px] lg:h-[450px]"
-                            />
-                        </div>
-                    </div>
-
-                    <ProjectsList />
-
-                    <Button onClick={() => navigate('/projects')} className='z-10 flex h-[48px] px-8 whitespace-nowrap items-center justify-center rounded-[999px] bg-[#6925C0] text-white font-medium hover:opacity-90 mb-[100px] lg:mb-[150px]'>
-                        More Projects
-                    </Button>
-
-                    <Founder />
-                    <Testimonials />
-                    <FAQ />
-                    <CallToAction />
-
+            <section className="wrap section">
+                <div className="section-top">
+                    <h2 className="heading">Built around what their customers need to see</h2>
+                    <Link to="/projects" className="text-link">See all our work</Link>
                 </div>
-            </div>
+                <div className="work-grid">
+                    {featuredProjects.map((project) => (
+                        <a key={project.id} className={`work work-${project.id}`} href={project.link} target="_blank" rel="noopener noreferrer">
+                            <span className="work-image" style={{ '--bg': project.bg }}>
+                                <img src={project.detail} alt={`A page from the ${project.title} website`} loading="lazy" decoding="async" />
+                            </span>
+                            <h3>{project.title}</h3>
+                            <p>{project.text}</p>
+                        </a>
+                    ))}
+                </div>
+            </section>
+
+            <section className="price">
+                <div className="wrap section">
+                    <p className="display">Websites start at ₹40,000. Most are live in 2&nbsp;to&nbsp;4&nbsp;weeks.</p>
+                    <p className="lead">You get the price before we start. Online stores and apps cost more and take longer, and we will tell you how much on the first call.</p>
+                </div>
+            </section>
+
+            <Steps />
+
+            <section className="wrap section split">
+                <h2 className="heading">You work with Ashish</h2>
+                <div className="founder">
+                    <p className="lead">Ashish Chaubey founded Kripon Digital in 2024 and leads every project, from the first call to launch. You always know who to call.</p>
+                    <a className="text-link" href="https://portfolio-final-amber.vercel.app/" target="_blank" rel="noopener noreferrer">See Ashish’s portfolio</a>
+                </div>
+            </section>
+
+            <Questions items={homeFaqs} />
             <Footer />
-        </div>
+        </>
     )
 }
-
-export default HomePage
