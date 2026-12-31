@@ -44,10 +44,12 @@ function buildNotificationHtml({ name, email, phone, service, preferredDate, tim
         <div class="field-label">Client Name</div>
         <div class="field-value">${escapeHtml(name)}</div>
       </div>
+      ${email ? `
       <div class="field">
         <div class="field-label">Email</div>
         <div class="field-value"><a href="mailto:${escapeHtml(email)}" style="color:#8A38F5;text-decoration:none;">${escapeHtml(email)}</a></div>
       </div>
+      ` : ''}
       ${phone ? `
       <div class="field">
         <div class="field-label">Phone / WhatsApp</div>
@@ -150,8 +152,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true, message: 'Emails sent successfully.' })
   }
 
-  if (!name || !email || !service || !message) {
-    return res.status(400).json({ success: false, message: 'Missing required fields: name, email, service, message.' })
+  // The chat form may send only a phone number, so one way to reply is enough.
+  if (!name || !(email || phone) || !service || !message) {
+    return res.status(400).json({ success: false, message: 'Missing required fields: name, email or phone, service, message.' })
   }
 
   const transporter = nodemailer.createTransport({
@@ -168,14 +171,14 @@ export default async function handler(req, res) {
     const lead = await transporter.sendMail({
       from: `"Kripon Digital" <${EMAIL_USER}>`,
       to: LEAD_EMAIL ? [EMAIL_USER, LEAD_EMAIL] : EMAIL_USER,
-      replyTo: email,
+      ...(email && { replyTo: email }),
       subject: `New Lead: ${service} — ${name}`,
       html: buildNotificationHtml({ name, email, phone, service, preferredDate, timeSlot, message, customRequirement, submittedAt, timezone, sourceUrl })
     })
     console.log('Lead email:', lead.messageId, lead.response, `accepted ${lead.accepted.length}, rejected ${lead.rejected.length}`)
 
     // The lead has already arrived, so a failed thank-you email must not show the visitor an error.
-    try {
+    if (email) try {
       await transporter.sendMail({
         from: `"Kripon Digital" <${EMAIL_USER}>`,
         to: email,

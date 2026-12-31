@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import Header from './components/layout/Header'
+import Chat from './components/chat/Chat'
 import WhatsAppButton from './components/ui/WhatsAppButton'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
@@ -61,6 +62,7 @@ export default function App() {
             </main>
             <PageWipe />
             <WhatsAppButton />
+            <Chat />
             <Analytics />
         </BrowserRouter>
     )
