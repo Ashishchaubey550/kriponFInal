@@ -4,17 +4,32 @@ const PIECES = 4
 const clamp = (n, low = 0, high = 1) => Math.min(high, Math.max(low, n))
 const ease = (n) => n * n * (3 - 2 * n)
 const mix = (a, b, t) => a + (b - a) * t
+const edges = (pieces) => {
+    const xs = pieces.flatMap((piece) => Array.from(piece).filter((_, i) => i % 2 === 0))
+    const ys = pieces.flatMap((piece) => Array.from(piece).filter((_, i) => i % 2))
+    const [x, y] = [Math.min(...xs), Math.min(...ys)]
+    return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }
+}
+const centre = (piece) => {
+    let x = 0
+    let y = 0
+    for (let i = 0; i < POINTS; i++) {
+        x += piece[i * 2]
+        y += piece[i * 2 + 1]
+    }
+    return [x / POINTS, y / POINTS]
+}
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
 // Times are in screen heights of scrolling.
 const FIRST = 0.95
-const EACH = 1.8
+const EACH = 2
 const start = (i) => FIRST + i * EACH
 export function schedule(projects, more) {
     const gallery = start(projects) + 0.05
     const picture = 0.5
     const end = gallery + more * picture
-    return { start, gallery, picture, end, total: end + 1, open: (i) => start(i) + 0.95 }
+    return { start, gallery, picture, end, total: end + 1, open: (i) => start(i) + 1.15 }
 }
 
 export function createJourney(canvas, { projects, more }) {
@@ -48,7 +63,7 @@ export function createJourney(canvas, { projects, more }) {
         const inner = Math.min(w, 1408)
         const gap = Math.max(20, (w - inner) / 2 + Math.min(72, inner * 0.045))
         const place = (name, x, y, size) => icons[name].pieces.map((piece) => even(piece.map(([px, py]) => [x + px * size, y + py * size])))
-        const size = wide ? Math.min(w * 0.19, h * 0.31) : Math.min(w * 0.36, h * (short ? 0.165 : 0.2))
+        const size = wide ? Math.min(w * 0.19, h * 0.31) : Math.min(w * 0.325, h * (short ? 0.165 : 0.2))
         const low = h * (short ? 0.735 : 0.645)
         const violet = Array(4).fill(rgb('#5a22c0'))
         const home = place('mark', wide ? w - gap - size * 1.05 : w * 0.5, wide ? h * 0.52 : h * (short ? 0.77 : 0.68), size)
@@ -70,11 +85,14 @@ export function createJourney(canvas, { projects, more }) {
             const x = wide ? desktop.x + desktop.w / 2 : w / 2
             const colors = project.pieces.map(rgb)
             const icon = place(project.icon, x, wide ? h * 0.5 : low, size)
+            // One photo runs behind all four pieces, or every piece has its own.
+            const together = edges(icon)
+            const photos = icon.map((piece, n) => ({ src: project[project.photos[n % project.photos.length][0]], crop: project.photos[n % project.photos.length].slice(1), box: project.photos.length === 1 ? together : edges([piece]), centre: centre(piece) }))
             const r = wide ? 12 : 7
             const site = [frame(desktop, r, null, 0.3), frame(desktop, r, 0.3, 0.72), frame(phone, phone.w * 0.11), frame(desktop, r, 0.72, null)].map(even)
             const T = start(i)
             const open = { pieces: site, colors, desktop, phone, project, ink: project.ink }
-            frames.push({ t: T, pieces: icon, colors, project }, { t: T + 0.14, pieces: icon, colors, project }, { t: T + 0.62, ...open }, { t: T + 1.2, ...open })
+            frames.push({ t: T, pieces: icon, colors, project, photos }, { t: T + 0.34, pieces: icon, colors, project, photos }, { t: T + 0.82, ...open }, { t: T + 1.4, ...open })
         })
         // The mark returns as a window on the rest of the work.
         const big = wide ? Math.min(w * 0.235, h * 0.4) : Math.min(w * 0.42, h * (short ? 0.165 : 0.21))
@@ -90,15 +108,6 @@ export function createJourney(canvas, { projects, more }) {
     }
 
     const shape = new Float32Array(POINTS * 2)
-    const centre = (piece) => {
-        let x = 0
-        let y = 0
-        for (let i = 0; i < POINTS; i++) {
-            x += piece[i * 2]
-            y += piece[i * 2 + 1]
-        }
-        return [x / POINTS, y / POINTS]
-    }
     let clock = 0
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 }
 
@@ -151,6 +160,15 @@ export function createJourney(canvas, { projects, more }) {
         context.drawImage(image, box.x + (box.w - iw) / 2, box.y + (fit === 'cover' ? (box.h - image.naturalHeight * scale) / 2 : 0) + slide, iw, image.naturalHeight * scale)
     }
 
+    // A piece of a client's photo, which moves with its shape and slowly comes closer.
+    function paintPhoto({ src, crop: [sx, sy, sw, sh], box, centre: from }, close) {
+        const image = load(src)
+        if (!image) return
+        const [x, y] = centre(shape)
+        const scale = Math.max(box.w / sw, box.h / sh) * (1.02 + close * 0.1)
+        context.drawImage(image, sx, sy, sw, sh, box.x + x - from[0] + (box.w - sw * scale) / 2, box.y + y - from[1] + (box.h - sh * scale) / 2, sw * scale, sh * scale)
+    }
+
     let target = 0
     let position = 0
     function draw() {
@@ -181,6 +199,15 @@ export function createJourney(canvas, { projects, more }) {
             trace()
             context.fillStyle = `rgb(${a.colors[piece].map((n, i) => Math.round(mix(n, b.colors[piece][i], own))).join()})`
             context.fill()
+            const photos = (b.photos || a.photos)?.[piece]
+            const seen = !photos ? 0 : a.photos && b.photos ? 1 : b.photos ? clamp((own - 0.4) / 0.45) : 1 - clamp((own - 0.15) / 0.5)
+            if (seen > 0) {
+                context.save()
+                context.clip()
+                context.globalAlpha = seen
+                paintPhoto(photos, clamp((position - (b.photos ? b.t : a.t) + 0.6) / 1.2))
+                context.restore()
+            }
             const site = b.desktop ? b : a.desktop ? a : null
             if (site) {
                 const shown = b.desktop ? clamp((own - 0.12) / 0.4) : 1 - clamp((own - 0.2) / 0.35)
@@ -246,6 +273,7 @@ export function createJourney(canvas, { projects, more }) {
     function prepare() {
         projects.forEach((project, i) => {
             if (Math.abs(target - start(i) - 0.5) > 2.6) return
+            project.photos.forEach(([name]) => load(project[name]))
             load(project.desktop)
             load(project.phone)
         })

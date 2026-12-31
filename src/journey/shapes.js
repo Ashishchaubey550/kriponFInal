@@ -15,38 +15,30 @@ const mark = [
     [[315, 142], [315, 345], [237, 243]],
 ].map((piece) => piece.map(([x, y]) => [(x - 266) / 222, (y - 243) / 222]))
 
-const house = [
-    [[0.46, -0.92], [0.7, -0.92], [0.7, -0.42], [0.46, -0.62]],
-    [[-0.74, 0.14], [0, -0.46], [0.74, 0.14], [0.74, 0.92], [0.3, 0.92], [0.3, 0.3], [-0.3, 0.3], [-0.3, 0.92], [-0.74, 0.92]],
-    [[-1, 0.02], [0, -0.82], [1, 0.02], [1, 0.26], [0, -0.58], [-1, 0.26]],
-    [[-0.2, 0.41], [0.2, 0.41], [0.2, 0.92], [-0.2, 0.92]],
+// Mark Construction: tall walls whose roof line is the M of their own logo.
+const walls = [
+    [[-1.28, -0.98], [-0.7, -0.6], [-0.7, 0.86], [-1.28, 0.86]],
+    [[-0.62, -0.55], [-0.04, -0.17], [-0.04, 0.86], [-0.62, 0.86]],
+    [[0.7, -0.6], [1.28, -0.98], [1.28, 0.86], [0.7, 0.86]],
+    [[0.04, -0.17], [0.62, -0.55], [0.62, 0.86], [0.04, 0.86]],
 ]
 
-const arches = [
-    [[-1, 0.86], [1, 0.86], [1, 1], [-1, 1]],
-    [[-0.58, 0.78], ...arc(0, -0.16, 0.58, 0.58, 180, 360), [0.58, 0.78], [0.36, 0.78], ...arc(0, -0.16, 0.36, 0.36, 360, 180), [-0.36, 0.78]],
-    [[-0.88, 0.78], ...arc(0, -0.16, 0.88, 0.88, 180, 360), [0.88, 0.78], [0.66, 0.78], ...arc(0, -0.16, 0.66, 0.66, 360, 180), [-0.66, 0.78]],
-    [[-0.28, 0.78], ...arc(0, -0.16, 0.28, 0.28, 180, 360), [0.28, 0.78]],
+// KARW Studio: openings carved into a wall, like the ones on their site.
+const arch = (x, y, w, h) => [[x, y + h], ...arc(x + w / 2, y + w / 2, w / 2, w / 2, 180, 360), [x + w, y + h]]
+const openings = [
+    [...arc(0.17, -0.69, 0.26, 0.26, 180, 360), ...arc(0.17, -0.06, 0.26, 0.26, 0, 180)],
+    arch(0.57, -0.4, 0.68, 1.35),
+    arch(-1.22, -0.95, 1, 1.9),
+    arc(0.17, 0.62, 0.3, 0.33, 0, 351, 39),
 ]
 
-const tee = [
-    [[-0.58, -0.7], [-0.58, -0.02], [-0.8, 0.14], [-1.08, -0.26]],
-    [[-0.52, -0.74], [-0.36, -0.82], ...arc(0, -0.82, 0.36, 0.36, 180, 0), [0.36, -0.82], [0.52, -0.74], [0.52, 0.94], [-0.52, 0.94]],
-    [...arc(0, -0.82, 0.3, 0.3, 180, 0), ...arc(0, -0.82, 0.18, 0.18, 0, 180)],
-    [[0.58, -0.7], [1.08, -0.26], [0.8, 0.14], [0.58, -0.02]],
-]
+// ROOP: a row of leaning street posters.
+const poster = (x, y) => [[x + 0.2, y], [x + 0.8, y], [x + 0.6, y + 1.5], [x, y + 1.5]]
+const posters = [poster(-1.4, -0.86), poster(-0.73, -0.7), poster(0.61, -0.7), poster(-0.06, -0.86)]
 
-const panel = (x) => [[x + 0.2, 0.12], [x + 0.76, 0.12], [x + 0.56, 0.86], [x, 0.86]]
-const sun = [
-    panel(-1.08),
-    panel(-0.44),
-    Array.from({ length: 32 }, (_, i) => {
-        const a = (i / 32) * Math.PI * 2 - Math.PI / 2
-        const r = i % 2 ? 0.36 : 0.52
-        return [0.36 + Math.cos(a) * r, -0.46 + Math.sin(a) * r]
-    }),
-    panel(0.2),
-]
+// Indian Solar: four panels on a slope.
+const panel = (x, y) => [[x + 0.24, y], [x + 1.28, y], [x + 1.04, y + 0.74], [x, y + 0.74]]
+const panels = [panel(-1.06, -0.8), panel(-1.32, 0.01), panel(0.05, -0.8), panel(-0.21, 0.01)]
 
 const area = (points) => points.reduce((sum, [x, y], i) => {
     const [nx, ny] = points[(i + 1) % points.length]
@@ -95,5 +87,5 @@ export function frame({ x, y, w, h }, r, left = null, right = null) {
     return [...start, ...end, ...(left === null ? arc(x + r, y + h - r, r, r, 90, 180, 6) : [])]
 }
 
-export const icons = { mark: { pieces: mark }, house: { pieces: house }, arches: { pieces: arches }, tee: { pieces: tee }, sun: { pieces: sun } }
+export const icons = { mark: { pieces: mark }, walls: { pieces: walls }, openings: { pieces: openings }, posters: { pieces: posters }, panels: { pieces: panels } }
 export { POINTS }

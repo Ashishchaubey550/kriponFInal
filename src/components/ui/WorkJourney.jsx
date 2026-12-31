@@ -3,11 +3,32 @@ import { featuredProjects, moreProjects } from '../../data/projects'
 import { createJourney, schedule } from '../../journey/play'
 
 // What the four pieces of the logo become for each client, in which colours, and the shape of its two pictures.
+// photos = which part of a picture to show: name, x, y, width, height. One for all pieces, or one each.
 const looks = {
-    mark: { icon: 'house', pieces: ['#d8a35b', '#fbf3e2', '#e9b872', '#d8a35b'], wide: 1.6000, tall: 0.4621 },
-    karw: { icon: 'arches', pieces: ['#5a2c14', '#b5652f', '#7d3f1c', '#33180b'], wide: 1.6000, tall: 0.4621 },
-    roop: { icon: 'tee', pieces: ['#17171c', '#17171c', '#ff3fa8', '#17171c'], wide: 1.6000, tall: 0.4621 },
-    solar: { icon: 'sun', pieces: ['#1c4fa3', '#17418a', '#ffc21f', '#12336e'], wide: 1.8980, tall: 0.5335 },
+    mark: {
+        icon: 'walls',
+        pieces: ['#c9a26a', '#f3ead8', '#a98550', '#e6d3ae'],
+        photos: [['detail', 0, 0, 850, 432]],
+        wide: 1.6000, tall: 0.4621,
+    },
+    karw: {
+        icon: 'openings',
+        pieces: ['#7d3f1c', '#b5652f', '#5a2c14', '#33180b'],
+        photos: [['desktop', 1312, 150, 172, 408], ['detail', 50, 8, 680, 625], ['desktop', 800, 135, 420, 865], ['desktop', 1300, 716, 194, 194]],
+        wide: 1.6000, tall: 0.4621,
+    },
+    roop: {
+        icon: 'posters',
+        pieces: ['#17171c', '#17171c', '#17171c', '#17171c'],
+        photos: [['detail', 32, 190, 306, 390], ['detail', 377, 190, 306, 390], ['detail', 1062, 190, 306, 390], ['detail', 720, 190, 306, 390]],
+        wide: 1.6000, tall: 0.4621,
+    },
+    solar: {
+        icon: 'panels',
+        pieces: ['#1c4fa3', '#17418a', '#12336e', '#1c4fa3'],
+        photos: [['desktop', 815, 425, 560, 400]],
+        wide: 1.8980, tall: 0.5335,
+    },
 }
 const projects = featuredProjects.map((project) => ({ ...project, ...looks[project.id] }))
 const times = schedule(projects.length, moreProjects.length)
@@ -39,10 +60,10 @@ export default function WorkJourney() {
         }
     }, [])
 
-    const project = projects.findIndex((_, i) => at >= times.start(i) - 0.2 && at < times.start(i) + 1.3)
+    const project = projects.findIndex((_, i) => at >= times.start(i) - 0.2 && at < times.start(i) + 1.5)
     const inGallery = at >= times.gallery - 0.2
     const shown = useMemo(() => Math.min(moreProjects.length - 1, Math.max(0, Math.floor((at - times.gallery) / times.picture + 0.15))), [at])
-    const colour = projects.findIndex((_, i) => at >= times.start(i) - 0.42 && at < times.start(i) + 1.38)
+    const colour = projects.findIndex((_, i) => at >= times.start(i) - 0.42 && at < times.start(i) + 1.58)
     const look = colour >= 0 ? projects[colour] : at >= times.gallery - 0.5 ? { bg: '#ebe4fa', ink: '#2a0f63' } : { bg: '#ffffff', ink: '#20123b' }
     const leaving = at > times.end + 0.1
 
