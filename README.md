@@ -25,4 +25,4 @@ npm install
 npm run dev
 ```
 
-The email function needs `EMAIL_USER` and `EMAIL_PASS`.
+The email function needs `EMAIL_USER` and `EMAIL_PASS`. Set `LEAD_EMAIL` to also send every lead to a second inbox.

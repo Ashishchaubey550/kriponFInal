@@ -2,6 +2,8 @@ import nodemailer from 'nodemailer'
 
 const EMAIL_USER = process.env.EMAIL_USER
 const EMAIL_PASS = process.env.EMAIL_PASS
+// Optional second inbox that also gets every lead.
+const LEAD_EMAIL = process.env.LEAD_EMAIL?.trim()
 
 function escapeHtml(str) {
   return String(str)
@@ -163,13 +165,14 @@ export default async function handler(req, res) {
   })
 
   try {
-    await transporter.sendMail({
+    const lead = await transporter.sendMail({
       from: `"Kripon Digital" <${EMAIL_USER}>`,
-      to: EMAIL_USER,
+      to: LEAD_EMAIL ? [EMAIL_USER, LEAD_EMAIL] : EMAIL_USER,
       replyTo: email,
       subject: `New Lead: ${service} — ${name}`,
       html: buildNotificationHtml({ name, email, phone, service, preferredDate, timeSlot, message, customRequirement, submittedAt, timezone, sourceUrl })
     })
+    console.log('Lead email:', lead.messageId, lead.response, `accepted ${lead.accepted.length}, rejected ${lead.rejected.length}`)
 
     // The lead has already arrived, so a failed thank-you email must not show the visitor an error.
     try {
